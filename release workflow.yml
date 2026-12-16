@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Run tests
+        run: python3 -W error -m unittest discover -s tests -v
+
+      - name: Create a release for this push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          version="$(python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          text = Path("pyproject.toml").read_text(encoding="utf-8")
+          match = re.search(r'^version = "(\d+)\.(\d+)\.\d+"$', text, re.MULTILINE)
+          if not match:
+              raise SystemExit("Could not read the project version")
+          print(f"v{match.group(1)}.{match.group(2)}.{os.environ['RUN_NUMBER']}")
+          PY
+          )"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Release $version already exists"
+            exit 0
+          fi
+          gh release create "$version" \
+            --target "$GITHUB_SHA" \
+            --title "Muse Skills Dashboard $version" \
+            --generate-notes
