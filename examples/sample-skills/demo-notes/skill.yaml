@@ -1,0 +1,5 @@
+name: demo_notes
+title: Demo Notes
+description: A synthetic example skill for organizing notes.
+category: Demo
+include_in_prompt: true

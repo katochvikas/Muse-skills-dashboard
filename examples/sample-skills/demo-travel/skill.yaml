@@ -1,0 +1,5 @@
+name: demo_travel
+title: Demo Travel
+description: A synthetic example skill for planning trips.
+category: Demo
+include_in_prompt: false

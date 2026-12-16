@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muse-skills-dashboard"
+version = "0.1.0"
+description = "Offline dashboard for Muse skill metadata"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+muse-skills-dashboard = "muse_skills_dashboard:main"
+
+[tool.setuptools]
+py-modules = ["muse_skills_dashboard"]
