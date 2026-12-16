@@ -176,6 +176,13 @@ is safe and useful before collecting it, add bounds and tests, and bump
 between proven use, configuration and unknown. Run the full test suite and a
 secret scan before every release.
 
+## Releases
+
+Every push to `main` runs the full test suite. When the tests pass, GitHub
+Actions creates a new release for that exact commit with generated notes.
+The release tag uses the project major and minor version plus the workflow
+run number, such as `v0.1.1`. A rerun does not replace an existing release.
+
 ## License
 
 MIT. See `LICENSE`.

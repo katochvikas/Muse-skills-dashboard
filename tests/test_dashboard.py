@@ -86,6 +86,16 @@ class Tests(unittest.TestCase):
                        "no credentials", "no network calls",
                        "before any external write or publication"):
             self.assertIn(phrase, readme)
+    def test_release_workflow_runs_on_every_main_push(self):
+        root = Path(__file__).parents[1]
+        workflow = (root/".github/workflows/release.yml").read_text()
+        for marker in ("push:", "- main", "contents: write",
+                       "python3 -W error -m unittest",
+                       "gh release create", '--target "$GITHUB_SHA"',
+                       "--generate-notes", "persist-credentials: false"):
+            self.assertIn(marker, workflow)
+        self.assertNotIn("pull_request:", workflow)
+        self.assertIn("Every push to `main`", (root/"README.md").read_text())
     def test_missing_root_is_clear_error(self):
         with self.assertRaises(d.DashboardError): d.collect_root("custom", self.root/"missing")
 if __name__ == "__main__": unittest.main()
