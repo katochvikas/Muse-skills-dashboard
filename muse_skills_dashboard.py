@@ -321,11 +321,14 @@ CSS = """
 main{max-width:1180px;margin:auto;padding:28px 18px 48px}h1{font-size:2rem;margin:0 0 6px}h2{margin-top:30px}
 .muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{display:block;font-size:1.8rem}
-.controls{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin:20px 0}label{font-weight:650}
+.controls{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px;margin:20px 0}label{font-weight:650}
 input,select{width:100%;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .card h3{margin:0 0 4px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tag{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.85rem}
 code{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;background:var(--card)}th,td{border:1px solid var(--line);padding:8px;text-align:left}
+.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
+.pagination button{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}
 [hidden]{display:none!important}@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
 @media(max-width:460px){.controls{grid-template-columns:1fr}}
 """
@@ -333,11 +336,33 @@ code{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;background
 JS = """
 const q=document.getElementById('q'),filters=['source','status','evidence','category'].map(id=>document.getElementById(id));
 const cards=[...document.querySelectorAll('.card')],count=document.getElementById('shown');
-function apply(){const needle=q.value.trim().toLowerCase();let shown=0;
- for(const card of cards){const ok=(!needle||card.textContent.toLowerCase().includes(needle))&&
-  filters.every(f=>!f.value||card.dataset[f.id]===f.value);card.hidden=!ok;if(ok)shown++;}
- count.textContent=shown+' of '+cards.length+' skills shown';}
-q.addEventListener('input',apply);filters.forEach(f=>f.addEventListener('change',apply));apply();
+const pageSize=document.getElementById('page-size');
+const pageLabels=[...document.querySelectorAll('.page-label')];
+const pageButtons=[...document.querySelectorAll('[data-page-action]')];
+let currentPage=1;
+function pageState(total,requested,size){
+ const pages=Math.max(1,Math.ceil(total/size));
+ const page=Math.min(Math.max(1,requested),pages);
+ const start=total?(page-1)*size:0,end=Math.min(start+size,total);
+ return {pages:pages,page:page,start:start,end:end};}
+function apply(){const needle=q.value.trim().toLowerCase();
+ const matching=cards.filter(card=>(!needle||card.textContent.toLowerCase().includes(needle))&&
+  filters.every(f=>!f.value||card.dataset[f.id]===f.value));
+ const size=pageSize.value==='all'?Math.max(1,matching.length):Number(pageSize.value);
+ const state=pageState(matching.length,currentPage,size);currentPage=state.page;
+ const visible=new Set(matching.slice(state.start,state.end));
+ cards.forEach(card=>{card.hidden=!visible.has(card);});
+ count.textContent=matching.length?
+  'Showing '+(state.start+1)+' to '+state.end+' of '+matching.length+' matching skills ('+cards.length+' total)':
+  'No skills match the current search and filters ('+cards.length+' total)';
+ pageLabels.forEach(label=>{label.textContent='Page '+state.page+' of '+state.pages;});
+ pageButtons.forEach(button=>{button.disabled=button.dataset.pageAction==='previous'?state.page<=1:state.page>=state.pages;});}
+function reset(){currentPage=1;apply();}
+q.addEventListener('input',reset);filters.forEach(f=>f.addEventListener('change',reset));
+pageSize.addEventListener('change',reset);
+pageButtons.forEach(button=>button.addEventListener('click',()=>{
+ currentPage+=button.dataset.pageAction==='previous'?-1:1;apply();}));
+apply();
 """
 
 
@@ -394,6 +419,12 @@ def render_html(data: dict[str, Any]) -> str:
             f'<div class="tags">{"".join(f"<span class=tag>{e(t)}</span>" for t in tags)}</div>'
             f'<p class="muted">{e(" · ".join(details))}</p></article>'
         )
+    pagination = (
+        '<nav class="pagination" aria-label="Skill list pages">'
+        '<button type="button" data-page-action="previous" aria-label="Previous page of skills">Previous</button>'
+        '<span class="page-label"></span>'
+        '<button type="button" data-page-action="next" aria-label="Next page of skills">Next</button></nav>'
+    )
     errors = ""
     if data["errors"]:
         errors = "<h2>Collection warnings</h2><ul>" + "".join(
@@ -418,9 +449,10 @@ def render_html(data: dict[str, Any]) -> str:
 <label>Source<select id="source">{_options(s['source'] for s in skills)}</select></label>
 <label>Status<select id="status">{_options(s['status'] for s in skills)}</select></label>
 <label>Evidence<select id="evidence">{_options(s['use_evidence'] for s in skills)}</select></label>
-<label>Category<select id="category">{_options(s['category'] for s in skills)}</select></label></div>
-<p id="shown" role="status" aria-live="polite"></p>
-<section class="grid" aria-label="Skill list">{''.join(cards)}</section>{errors}
+<label>Category<select id="category">{_options(s['category'] for s in skills)}</select></label>
+<label>Skills per page<select id="page-size"><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option><option value="all">All</option></select></label></div>
+<p id="shown" role="status" aria-live="polite"></p>{pagination}
+<section class="grid" aria-label="Skill list">{''.join(cards)}</section>{pagination}{errors}
 </main><script>{JS}</script></body></html>
 """
 
@@ -449,21 +481,16 @@ def _root_arg(value: str) -> tuple[str, Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", action="append", type=_root_arg, metavar="LABEL=PATH",
-                        help="skill root; repeat as needed")
+    parser.add_argument("--root", action="append", required=True, type=_root_arg,
+                        metavar="LABEL=PATH",
+                        help="skill root you choose; repeat as needed")
     parser.add_argument("--recent-skills", type=Path)
     parser.add_argument("--preferred", type=Path)
     parser.add_argument("--json-output", type=Path, default=Path("skills.json"))
     parser.add_argument("--html-output", type=Path, default=Path("skills-dashboard.html"))
     args = parser.parse_args(argv)
-    roots = args.root or [
-        ("system", Path("/opt/muse/skills")),
-        ("custom", Path.home() / "workspace" / "custom-skills"),
-    ]
+    roots = args.root
     recent_path = args.recent_skills
-    if recent_path is None and not args.root:
-        candidate = Path.home() / "config" / "recent-skills.json"
-        recent_path = candidate if candidate.is_file() else None
     try:
         data = build_inventory(roots, load_recent(recent_path), load_preferred(args.preferred))
         write_atomic(args.json_output, json.dumps(data, indent=2, ensure_ascii=False) + "\n")

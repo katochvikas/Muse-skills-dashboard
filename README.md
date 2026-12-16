@@ -4,11 +4,30 @@ A small, offline dashboard that lists installed Muse skills and separates
 proven use from configuration and unknowns. It uses only the Python standard
 library, makes no network calls, and never reads or executes skill bodies.
 
+## Install with Muse
+
+Copy this prompt and send it to your Muse:
+
+```text
+Install the Muse Skills Dashboard from https://github.com/katochvikas/Muse-skills-dashboard
+First inspect and vet the repository code and documentation before running
+anything, then run its tests. If it is safe, use it read only with my own
+canonical skill metadata and proven use evidence. Invent no usage counts or
+dates, and label configuration and unknowns plainly. Create a dedicated
+dashboard space with search, filters and pagination. Keep my personal
+inventory private and unpublished. The dashboard must use no credentials and
+make no network calls. Ask me before any external write or publication.
+```
+
 ## What it shows
 
 - Totals by source, status, category and evidence of use
 - System and custom skills, learned skills, retired skills and amendments
 - Search plus source, status, evidence and category filters
+- Accessible pagination with previous and next controls, page and result
+  counts, and 12, 24, 48 or all skills per page. Search, filter and page
+  size changes return to the first page, and page numbers are clamped to
+  the matching results.
 - A responsive, keyboard accessible page that works on desktop and mobile
 - Machine readable JSON beside the HTML page
 
@@ -41,35 +60,31 @@ muse-skills-dashboard --help
 
 ## Run it in Muse
 
-With no root arguments, the defaults are the standard system root
-`/opt/muse/skills`, the custom root `~/workspace/custom-skills`, and
-`~/config/recent-skills.json` when that file exists.
+No skill directory is built into the code. You choose every input. Set the
+placeholders below to the skill directories your Muse environment provides,
+and set the recent-skills placeholder only if you have that file.
 
 ```bash
 python3 muse_skills_dashboard.py \
+  --root "system=$SYSTEM_SKILLS_DIR" \
+  --root "custom=$CUSTOM_SKILLS_DIR" \
+  --recent-skills "$RECENT_SKILLS_JSON" \
   --json-output skills.json \
   --html-output skills-dashboard.html
 ```
 
-Open `skills-dashboard.html` locally. Treat both outputs as personal data:
-skill names, descriptions and last-used timestamps can reveal how you work.
-They are listed in `.gitignore`; do not commit or publish them without review.
+Omit `--recent-skills` when you do not have canonical last-used data. Open
+`skills-dashboard.html` locally. Treat both outputs as personal data: skill
+names, descriptions and last-used timestamps can reveal how you work. They
+are listed in `.gitignore`; do not commit or publish them without review.
 
 ## Configurable roots and inputs
-
-```bash
-python3 muse_skills_dashboard.py \
-  --root system=/path/to/system-skills \
-  --root custom=/path/to/custom-skills \
-  --recent-skills /path/to/recent-skills.json \
-  --preferred preferred.json \
-  --json-output skills.json \
-  --html-output skills-dashboard.html
-```
 
 Repeat `--root LABEL=PATH` for more roots. Labels are lowercase letters,
 digits, underscores or hyphens. A skill directory must contain `SKILL.md`
 and `skill.yaml`; only an allowlist of `skill.yaml` fields is collected.
+An optional `--preferred "$PREFERRED_JSON"` supplies an explicit preferred
+list.
 
 Recent-skills JSON:
 
@@ -89,8 +104,8 @@ Try the synthetic example:
 python3 muse_skills_dashboard.py \
   --root custom=examples/sample-skills \
   --recent-skills examples/recent-skills.json \
-  --json-output /tmp/skills.json \
-  --html-output /tmp/skills-dashboard.html
+  --json-output skills.json \
+  --html-output skills-dashboard.html
 ```
 
 ## Architecture
@@ -139,13 +154,15 @@ python3 -m compileall -q muse_skills_dashboard.py tests
 Tests cover evidence labels, private field exclusion, retired skills,
 cross-site scripting escaping, content security policy, symlink escape,
 oversized metadata, unsafe names and YAML, duplicates, JSON validation,
-preferred skills, amendments and responsive accessibility markers.
+preferred skills, amendments, pagination controls and logic markers,
+required configurable roots, and responsive accessibility markers.
 
 ## Privacy and security
 
 - No telemetry, trackers, external scripts, fonts or network calls
 - No skill body text, rationale, evidence handles, chats or memory
 - No credentials are needed or read
+- No local directory defaults or personal path references in the code
 - Synthetic example data only
 - Generated personal outputs stay local unless you choose otherwise
 

@@ -60,6 +60,32 @@ class Tests(unittest.TestCase):
         make(self.root, "a", extra="amends:\n  skill: base_skill\n")
         s = d.build_inventory([("custom", self.root)], preferred={"demo_skill"})["skills"][0]
         self.assertTrue(s["preferred"]); self.assertEqual(s["amends"], "base_skill")
+    def test_pagination_controls_and_logic(self):
+        make(self.root, "a")
+        page = d.render_html(d.build_inventory([("custom", self.root)]))
+        for marker in ('id="page-size"', 'data-page-action="previous"',
+                       'data-page-action="next"', 'aria-label="Skill list pages"',
+                       'aria-label="Previous page of skills"',
+                       'aria-label="Next page of skills"', "function pageState",
+                       "Math.min(Math.max(1,requested),pages)",
+                       "matching.slice(state.start,state.end)",
+                       "function reset(){currentPage=1;apply();}"):
+            self.assertIn(marker, page)
+        self.assertEqual(page.count('class="pagination"'), 2)
+        self.assertNotIn(" onclick=", page); self.assertNotIn("innerHTML", page)
+    def test_roots_are_required_not_built_in(self):
+        with self.assertRaises(SystemExit) as caught:
+            d.main([])
+        self.assertEqual(caught.exception.code, 2)
+    def test_readme_install_prompt(self):
+        readme = (Path(__file__).parents[1]/"README.md").read_text()
+        self.assertEqual(readme.count("https://github.com/"), 1)
+        for phrase in ("inspect and vet the repository", "run its tests",
+                       "read only", "Invent no usage", "dedicated",
+                       "search, filters and pagination", "private and unpublished",
+                       "no credentials", "no network calls",
+                       "before any external write or publication"):
+            self.assertIn(phrase, readme)
     def test_missing_root_is_clear_error(self):
         with self.assertRaises(d.DashboardError): d.collect_root("custom", self.root/"missing")
 if __name__ == "__main__": unittest.main()
