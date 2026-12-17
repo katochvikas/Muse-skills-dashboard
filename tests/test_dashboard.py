@@ -1,4 +1,5 @@
-import json, os, sys, tempfile, unittest
+import contextlib, io, json, os, sys, tempfile, unittest
+from unittest import mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import muse_skills_dashboard as d
@@ -64,9 +65,14 @@ class Tests(unittest.TestCase):
         make(self.root, "a")
         page = d.render_html(d.build_inventory([("custom", self.root)]))
         for marker in ('id="page-size"', 'data-page-action="previous"',
-                       'data-page-action="next"', 'aria-label="Skill list pages"',
-                       'aria-label="Previous page of skills"',
-                       'aria-label="Next page of skills"', "function pageState",
+                       'data-page-action="next"',
+                       'aria-label="Skill list pages, top"',
+                       'aria-label="Skill list pages, bottom"',
+                       'aria-label="Previous page of skills, top"',
+                       'aria-label="Next page of skills, top"',
+                       'aria-label="Previous page of skills, bottom"',
+                       'aria-label="Next page of skills, bottom"',
+                       "function pageState",
                        "Math.min(Math.max(1,requested),pages)",
                        "matching.slice(state.start,state.end)",
                        "function reset(){currentPage=1;apply();}"):
@@ -96,6 +102,84 @@ class Tests(unittest.TestCase):
             self.assertIn(marker, workflow)
         self.assertNotIn("pull_request:", workflow)
         self.assertIn("Every push to `main`", (root/"README.md").read_text())
+    def run_main(self, args):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return d.main(args)
+    def test_identical_resolved_outputs_rejected(self):
+        make(self.root, "a")
+        out = Path(self.tmp.name) / "same.out"; out.write_text("keep\n")
+        code = self.run_main(["--root", f"custom={self.root}",
+                              "--json-output", str(out),
+                              "--html-output", str(Path(self.tmp.name) / "sub" / ".." / "same.out")])
+        self.assertEqual(code, 2); self.assertEqual(out.read_text(), "keep\n")
+    def test_outputs_must_not_overwrite_json_inputs(self):
+        make(self.root, "a")
+        recent = Path(self.tmp.name) / "recent.json"
+        recent.write_text('{"last_used_ms":{}}\n')
+        preferred = Path(self.tmp.name) / "preferred.json"
+        preferred.write_text('{"preferred":[]}\n')
+        safe = Path(self.tmp.name) / "safe.out"
+        cases = [
+            ("--recent-skills", recent, "--json-output", recent, "--html-output", safe),
+            ("--recent-skills", recent, "--json-output", safe, "--html-output", recent),
+            ("--preferred", preferred, "--json-output", preferred, "--html-output", safe),
+            ("--preferred", preferred, "--json-output", safe, "--html-output", preferred),
+        ]
+        for input_flag, input_path, json_flag, json_out, html_flag, html_out in cases:
+            with self.subTest(input_flag=input_flag, json_out=json_out, html_out=html_out):
+                before = input_path.read_text()
+                code = self.run_main(["--root", f"custom={self.root}",
+                                      input_flag, str(input_path),
+                                      json_flag, str(json_out),
+                                      html_flag, str(html_out)])
+                self.assertEqual(code, 2)
+                self.assertEqual(input_path.read_text(), before)
+                self.assertFalse(safe.exists())
+    def test_outputs_inside_skill_root_rejected(self):
+        make(self.root, "a")
+        safe = Path(self.tmp.name) / "safe.out"
+        for json_out, html_out in [(self.root / "out.json", safe),
+                                   (safe, self.root / "nested" / "out.html")]:
+            with self.subTest(json_out=json_out, html_out=html_out):
+                code = self.run_main(["--root", f"custom={self.root}",
+                                      "--json-output", str(json_out),
+                                      "--html-output", str(html_out)])
+                self.assertEqual(code, 2)
+                self.assertFalse(json_out.exists()); self.assertFalse(html_out.exists())
+                self.assertFalse(safe.exists())
+    def test_both_outputs_rendered_before_either_is_written(self):
+        make(self.root, "a")
+        json_out = Path(self.tmp.name) / "out.json"
+        html_out = Path(self.tmp.name) / "out.html"
+        json_out.write_text("keep json\n"); html_out.write_text("keep html\n")
+        with mock.patch.object(d, "render_html", side_effect=d.DashboardError("render failed")):
+            code = self.run_main(["--root", f"custom={self.root}",
+                                  "--json-output", str(json_out),
+                                  "--html-output", str(html_out)])
+        self.assertEqual(code, 2)
+        self.assertEqual(json_out.read_text(), "keep json\n")
+        self.assertEqual(html_out.read_text(), "keep html\n")
+    def test_scanning_continues_after_warning_cap(self):
+        for i in range(105):
+            (self.root / f"bad{i:03d}").mkdir()
+        make(self.root, "zzz_valid")
+        data = d.build_inventory([("custom", self.root)])
+        self.assertEqual(data["totals"]["skills"], 1)
+        self.assertEqual(len(data["errors"]), d.MAX_ERRORS)
+        self.assertEqual(data["errors"].count(d.TRUNCATION_WARNING), 1)
+        self.assertIn("truncated", data["errors"][-1])
+    def test_duplicate_warnings_capped_with_truncation(self):
+        for i in range(105):
+            make(self.root, f"dup{i:03d}")
+        data = d.build_inventory([("custom", self.root)])
+        self.assertEqual(data["totals"]["skills"], 1)
+        self.assertEqual(len(data["errors"]), d.MAX_ERRORS)
+        self.assertEqual(data["errors"].count(d.TRUNCATION_WARNING), 1)
+    def test_deeply_nested_json_inputs_are_dashboard_errors(self):
+        p = Path(self.tmp.name) / "nested.json"
+        p.write_text("[" * 10000 + "]" * 10000)
+        with self.assertRaises(d.DashboardError): d.load_recent(p)
+        with self.assertRaises(d.DashboardError): d.load_preferred(p)
     def test_missing_root_is_clear_error(self):
         with self.assertRaises(d.DashboardError): d.collect_root("custom", self.root/"missing")
 if __name__ == "__main__": unittest.main()

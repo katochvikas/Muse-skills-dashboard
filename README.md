@@ -117,7 +117,9 @@ One standard-library module has four layers:
    rationale, evidence handles and future private fields are not collected.
 2. A bounded collector. Roots are resolved, symlinked skills and metadata
    escaping a root are skipped, file sizes and counts are capped, duplicate
-   names are reported, and one bad skill does not stop the rest.
+   names are reported, and one bad skill does not stop the rest. Scanning
+   continues after the stored warning cap is reached. At most 100 warnings
+   are stored, including one clear truncation warning when more occurred.
 3. A validated inventory model with evidence labels and aggregate counts.
 4. An escaped HTML renderer. The single file has hashed style and script
    content security policy entries, no external assets, no inline event
@@ -125,7 +127,10 @@ One standard-library module has four layers:
    and data attributes only.
 
 The collector is read only apart from the two named outputs. Outputs are
-written atomically, and writing through a symlink is refused.
+written atomically, and writing through a symlink is refused. The JSON and
+HTML outputs must resolve to different files. Neither output may overwrite
+the recent-skills or preferred input, and neither may sit inside a supplied
+skill root. Both outputs are rendered before either file is written.
 
 ## Data schema
 

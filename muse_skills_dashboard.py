@@ -160,6 +160,18 @@ def _inside(path: Path, root: Path) -> bool:
     return True
 
 
+TRUNCATION_WARNING = (
+    "Collection warnings truncated: additional warnings were omitted."
+)
+
+
+def _cap_errors(errors: list[str]) -> list[str]:
+    """Cap stored warnings, reserving the last slot for a truncation note."""
+    if len(errors) <= MAX_ERRORS:
+        return errors
+    return errors[: MAX_ERRORS - 1] + [TRUNCATION_WARNING]
+
+
 def collect_root(label: str, root: Path) -> tuple[list[dict[str, Any]], list[str]]:
     """Collect one root without following symlinks out of that root."""
     if not LABEL_RE.fullmatch(label):
@@ -175,29 +187,43 @@ def collect_root(label: str, root: Path) -> tuple[list[dict[str, Any]], list[str
         raise DashboardError(f"too many entries in skill root: {label}")
     skills: list[dict[str, Any]] = []
     errors: list[str] = []
+    overflow_error: str | None = None
+    error_count = 0
+
+    def add_error(message: str) -> None:
+        nonlocal overflow_error, error_count
+        error_count += 1
+        if len(errors) < MAX_ERRORS - 1:
+            errors.append(message)
+        elif overflow_error is None:
+            overflow_error = message
+        # Scanning continues even after stored warnings reach the cap.
+
     for child in children:
-        if len(errors) >= MAX_ERRORS:
-            break
         if child.is_symlink() or not child.is_dir():
             if child.is_symlink():
-                errors.append(f"{label}/{child.name}: symlinked skill skipped")
+                add_error(f"{label}/{child.name}: symlinked skill skipped")
             continue
         metadata = child / "skill.yaml"
         if not metadata.is_file() or not (child / "SKILL.md").is_file():
-            errors.append(f"{label}/{child.name}: skill.yaml or SKILL.md missing")
+            add_error(f"{label}/{child.name}: skill.yaml or SKILL.md missing")
             continue
         if metadata.is_symlink() or not _inside(metadata, root):
-            errors.append(f"{label}/{child.name}: metadata escapes its root")
+            add_error(f"{label}/{child.name}: metadata escapes its root")
             continue
         try:
             if metadata.stat().st_size > MAX_METADATA_BYTES:
                 raise DashboardError("metadata file is too large")
             item = parse_skill_yaml(metadata.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, DashboardError) as exc:
-            errors.append(f"{label}/{child.name}: {exc}")
+            add_error(f"{label}/{child.name}: {exc}")
             continue
         item["source"] = label
         skills.append(item)
+    if error_count == MAX_ERRORS and overflow_error is not None:
+        errors.append(overflow_error)
+    elif error_count > MAX_ERRORS:
+        errors.append(TRUNCATION_WARNING)
     return skills, errors
 
 
@@ -208,7 +234,7 @@ def _read_json(path: Path) -> Any:
         raise DashboardError("JSON input is too large")
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
         raise DashboardError("JSON input could not be parsed") from exc
 
 
@@ -310,7 +336,7 @@ def build_inventory(
             "No usage counts are inferred.",
         ],
         "skills": skills,
-        "errors": errors[:MAX_ERRORS],
+        "errors": _cap_errors(errors),
     }
 
 
@@ -419,12 +445,15 @@ def render_html(data: dict[str, Any]) -> str:
             f'<div class="tags">{"".join(f"<span class=tag>{e(t)}</span>" for t in tags)}</div>'
             f'<p class="muted">{e(" · ".join(details))}</p></article>'
         )
-    pagination = (
-        '<nav class="pagination" aria-label="Skill list pages">'
-        '<button type="button" data-page-action="previous" aria-label="Previous page of skills">Previous</button>'
-        '<span class="page-label"></span>'
-        '<button type="button" data-page-action="next" aria-label="Next page of skills">Next</button></nav>'
-    )
+    def pagination(position: str) -> str:
+        return (
+            f'<nav class="pagination" aria-label="Skill list pages, {position}">'
+            f'<button type="button" data-page-action="previous" '
+            f'aria-label="Previous page of skills, {position}">Previous</button>'
+            '<span class="page-label"></span>'
+            f'<button type="button" data-page-action="next" '
+            f'aria-label="Next page of skills, {position}">Next</button></nav>'
+        )
     errors = ""
     if data["errors"]:
         errors = "<h2>Collection warnings</h2><ul>" + "".join(
@@ -451,10 +480,44 @@ def render_html(data: dict[str, Any]) -> str:
 <label>Evidence<select id="evidence">{_options(s['use_evidence'] for s in skills)}</select></label>
 <label>Category<select id="category">{_options(s['category'] for s in skills)}</select></label>
 <label>Skills per page<select id="page-size"><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option><option value="all">All</option></select></label></div>
-<p id="shown" role="status" aria-live="polite"></p>{pagination}
-<section class="grid" aria-label="Skill list">{''.join(cards)}</section>{pagination}{errors}
+<p id="shown" role="status" aria-live="polite"></p>{pagination('top')}
+<section class="grid" aria-label="Skill list">{''.join(cards)}</section>{pagination('bottom')}{errors}
 </main><script>{JS}</script></body></html>
 """
+
+
+def _resolved(path: Path) -> Path:
+    return path.expanduser().resolve(strict=False)
+
+
+def validate_outputs(
+    json_output: Path,
+    html_output: Path,
+    roots: Iterable[tuple[str, Path]],
+    recent_path: Path | None = None,
+    preferred_path: Path | None = None,
+) -> None:
+    """Refuse outputs that would overwrite inputs or pollute a skill root."""
+    outputs = {
+        "JSON output": _resolved(json_output),
+        "HTML output": _resolved(html_output),
+    }
+    if outputs["JSON output"] == outputs["HTML output"]:
+        raise DashboardError("JSON and HTML outputs must be different files")
+    inputs = {}
+    if recent_path is not None:
+        inputs["recent-skills input"] = _resolved(recent_path)
+    if preferred_path is not None:
+        inputs["preferred input"] = _resolved(preferred_path)
+    for output_name, output in outputs.items():
+        for input_name, input_path in inputs.items():
+            if output == input_path:
+                raise DashboardError(f"{output_name} must not overwrite the {input_name}")
+    resolved_roots = [_resolved(root) for _label, root in roots]
+    for output_name, output in outputs.items():
+        for root in resolved_roots:
+            if output == root or output.is_relative_to(root):
+                raise DashboardError(f"{output_name} must not be inside a skill root")
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -492,9 +555,14 @@ def main(argv: list[str] | None = None) -> int:
     roots = args.root
     recent_path = args.recent_skills
     try:
+        validate_outputs(
+            args.json_output, args.html_output, roots, recent_path, args.preferred
+        )
         data = build_inventory(roots, load_recent(recent_path), load_preferred(args.preferred))
-        write_atomic(args.json_output, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-        write_atomic(args.html_output, render_html(data))
+        json_text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+        html_text = render_html(data)
+        write_atomic(args.json_output, json_text)
+        write_atomic(args.html_output, html_text)
     except (DashboardError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
