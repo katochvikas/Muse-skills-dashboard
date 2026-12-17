@@ -14,7 +14,7 @@ First inspect and vet the repository code and documentation before running
 anything, then run its tests. If it is safe, use it read only with my own
 canonical skill metadata and proven use evidence. Invent no usage counts or
 dates, and label configuration and unknowns plainly. Create a dedicated
-dashboard space with search, filters and pagination. Keep my personal
+dashboard space with search, filters, pagination and clickable total tiles. Keep my personal
 inventory private and unpublished. The dashboard must use no credentials and
 make no network calls. Ask me before any external write or publication.
 ```
@@ -23,6 +23,12 @@ make no network calls. Ask me before any external write or publication.
 
 - Totals by source, status, category and evidence of use
 - System and custom skills, learned skills, retired skills and amendments
+- Clickable total tiles for total skills, proven last used, configured
+  with use unproven, use unknown, custom, learned, retired and amendments.
+  Selecting a tile clears search and dropdown filters, preserves page size,
+  returns to page one and lists exactly that tile count. Selecting the same
+  tile again, selecting Total skills or using Clear shows all skills. Search
+  and dropdown filters can then narrow within the selected tile set.
 - Search plus source, status, evidence and category filters
 - Accessible pagination with previous and next controls, page and result
   counts, and 12, 24, 48 or all skills per page. Search, filter and page
@@ -159,7 +165,9 @@ python3 -m compileall -q muse_skills_dashboard.py tests
 Tests cover evidence labels, private field exclusion, retired skills,
 cross-site scripting escaping, content security policy, symlink escape,
 oversized metadata, unsafe names and YAML, duplicates, JSON validation,
-preferred skills, amendments, pagination controls and logic markers,
+preferred skills, amendments, clickable tile counts and exact sets,
+pressed state, refinement, clear behavior, zero count tiles, pagination
+controls, logic and page reset,
 required configurable roots, and responsive accessibility markers.
 
 ## Privacy and security

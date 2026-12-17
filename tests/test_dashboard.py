@@ -1,4 +1,4 @@
-import contextlib, io, json, os, sys, tempfile, unittest
+import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest
 from unittest import mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -79,6 +79,180 @@ class Tests(unittest.TestCase):
             self.assertIn(marker, page)
         self.assertEqual(page.count('class="pagination"'), 2)
         self.assertNotIn(" onclick=", page); self.assertNotIn("innerHTML", page)
+
+    def tile_fixture_page(self):
+        system = Path(self.tmp.name) / "system"; system.mkdir()
+        custom = Path(self.tmp.name) / "custom"; custom.mkdir()
+        make(system, "a", "proven_system")
+        make(system, "b", "configured_system")
+        unknown = make(system, "c", "unknown_system")
+        (unknown/"skill.yaml").write_text((unknown/"skill.yaml").read_text().replace(
+            "include_in_prompt: true", "include_in_prompt: false"))
+        make(custom, "a", "proven_custom", extra=(
+            "skill_improvement:\n  managed: true\n  status: active\n"
+            "amends:\n  skill: proven_system\n"))
+        make(custom, "b", "retired_custom", extra=(
+            "skill_improvement:\n  managed: true\n  status: retired\n"))
+        unknown_custom = make(custom, "c", "unknown_custom")
+        (unknown_custom/"skill.yaml").write_text(
+            (unknown_custom/"skill.yaml").read_text().replace(
+                "include_in_prompt: true", "include_in_prompt: false"))
+        data = d.build_inventory(
+            [("system", system), ("custom", custom)],
+            {"proven_system": 1767225600000, "proven_custom": 1767225600000})
+        return d.render_html(data)
+    @staticmethod
+    def parse_tiles_and_cards(page):
+        def attrs(text):
+            return dict(re.findall(r'([a-z][a-z0-9-]*)="([^"]*)"', text))
+        tiles = [attrs(m) for m in re.findall(
+            r'<button type="button" class="stat" ([^>]+)>', page)]
+        cards = []
+        for attr_text, name in re.findall(
+                r'<article class="card" ([^>]+)><h3>[^<]*</h3><code>([^<]+)</code>', page):
+            card = attrs(attr_text); card["name"] = name; cards.append(card)
+        return tiles, cards
+    def test_tile_counts_match_exact_card_sets(self):
+        page = self.tile_fixture_page()
+        tiles, cards = self.parse_tiles_and_cards(page)
+        self.assertEqual(len(tiles), 8); self.assertEqual(len(cards), 6)
+        predicates = {
+            "total": lambda c: True,
+            "proven_last_used": lambda c: c["data-evidence"] == "proven_last_used",
+            "configured_in_prompt": lambda c: c["data-evidence"] == "configured_in_prompt",
+            "unknown": lambda c: c["data-evidence"] == "unknown",
+            "custom": lambda c: c["data-custom"] == "true",
+            "learned": lambda c: c["data-learned"] == "true",
+            "retired": lambda c: c["data-status"] == "retired",
+            "amendments": lambda c: c["data-amendment"] == "true",
+        }
+        expected = {
+            "total": 6, "proven_last_used": 2, "configured_in_prompt": 2,
+            "unknown": 2, "custom": 3, "learned": 2, "retired": 1,
+            "amendments": 1,
+        }
+        self.assertEqual([t["data-tile-filter"] for t in tiles], list(expected))
+        for tile in tiles:
+            key = tile["data-tile-filter"]
+            with self.subTest(tile=key):
+                self.assertEqual(int(tile["data-tile-count"]), expected[key])
+                self.assertEqual(
+                    sum(predicates[key](card) for card in cards), expected[key])
+                self.assertEqual(tile["aria-pressed"],
+                                 "true" if key == "total" else "false")
+                self.assertIn(str(expected[key]), tile["aria-label"])
+        for marker in ('id="clear-tile"', ".stat[aria-pressed=\"true\"]",
+                       "Selected", "min-height:96px", ":focus-visible",
+                       "Select a total to list only those skills"):
+            self.assertIn(marker, page)
+        self.assertNotIn(" onclick=", page); self.assertNotIn("innerHTML", page)
+    def run_tile_harness(self, page, actions):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node unavailable for DOM behavior test")
+        tiles, cards = self.parse_tiles_and_cards(page)
+        script = re.search(r"<script>(.*)</script>", page, re.S).group(1)
+        config = {"tiles": tiles, "cards": cards, "script": script}
+        harness = r"""
+const vm=require('vm');const config=JSON.parse(process.argv[1]);
+class El{constructor(dataset={},text=''){this.dataset=dataset;this.textContent=text;
+ this.value='';this.hidden=false;this.disabled=false;this.listeners={};this.attrs={};}
+ addEventListener(name,fn){this.listeners[name]=fn;}
+ dispatch(name){this.listeners[name]();}
+ setAttribute(name,value){this.attrs[name]=value;}
+ getAttribute(name){return this.attrs[name];}
+ focus(){global.focused=this.dataset.tileFilter||this.id;}}
+const byId={};['q','source','status','evidence','category','shown','clear-tile']
+ .forEach(id=>{byId[id]=new El();byId[id].id=id;});
+byId['page-size']=new El();byId['page-size'].id='page-size';byId['page-size'].value='12';
+const tileEls=config.tiles.map(t=>{const el=new El({
+ tileFilter:t['data-tile-filter'],tileLabel:t['data-tile-label'],
+ tileCount:t['data-tile-count']});el.attrs['aria-pressed']=t['aria-pressed'];return el;});
+const cardEls=config.cards.map(c=>{const el=new El({
+ source:c['data-source'],status:c['data-status'],evidence:c['data-evidence'],
+ category:c['data-category'],custom:c['data-custom'],learned:c['data-learned'],
+ amendment:c['data-amendment']},c.name+' '+c['data-category']);el.name=c.name;return el;});
+const labels=[new El(),new El()];
+const pageButtons=['previous','next','previous','next'].map(a=>new El({pageAction:a}));
+global.document={getElementById:id=>byId[id],querySelectorAll:sel=>
+ sel==='.card'?cardEls:sel==='.page-label'?labels:
+ sel==='[data-page-action]'?pageButtons:tileEls};
+const snaps={};global.focused='';
+function snap(label){snaps[label]={
+ visible:cardEls.filter(c=>!c.hidden).map(c=>c.name),
+ pressed:tileEls.filter(t=>t.attrs['aria-pressed']==='true').map(t=>t.dataset.tileFilter),
+ q:byId.q.value,filters:['source','status','evidence','category'].map(id=>byId[id].value),
+ page:labels[0].textContent,shown:byId.shown.textContent,
+ clearHidden:byId['clear-tile'].hidden,clearText:byId['clear-tile'].textContent,
+ focused:global.focused,pageSize:byId['page-size'].value};}
+function tile(key){return tileEls.find(t=>t.dataset.tileFilter===key);}
+vm.runInThisContext('(function(){'+config.script+'})()');
+""" + actions + "\nconsole.log(JSON.stringify(snaps));\n"
+        result = subprocess.run([node, "-e", harness, json.dumps(config)],
+                                text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+    def test_tile_click_behavior_refinement_clear_and_pagination(self):
+        snaps = self.run_tile_harness(self.tile_fixture_page(), r"""
+snap('initial');
+byId['page-size'].value='2';byId['page-size'].dispatch('change');
+pageButtons[1].dispatch('click');pageButtons[1].dispatch('click');snap('page3');
+byId.q.value='zzz';byId.category.value='Demo';
+tile('learned').dispatch('click');snap('learned');
+byId.q.value='retired_custom';byId.q.dispatch('input');snap('refined');
+tile('learned').dispatch('click');snap('reclicked');
+tile('amendments').dispatch('click');snap('amendments');
+byId['clear-tile'].dispatch('click');snap('cleared');
+tile('retired').dispatch('click');snap('retired');
+tile('total').dispatch('click');snap('total');
+tile('custom').dispatch('click');snap('custom');
+""")
+        self.assertEqual(snaps["initial"]["pressed"], ["total"])
+        self.assertIn("Total skills (6)", snaps["initial"]["shown"])
+        self.assertEqual(snaps["page3"]["page"], "Page 3 of 3")
+        learned = snaps["learned"]
+        self.assertEqual(sorted(learned["visible"]),
+                         ["proven_custom", "retired_custom"])
+        self.assertEqual(learned["pressed"], ["learned"])
+        self.assertEqual((learned["q"], learned["filters"]), ("", ["", "", "", ""]))
+        self.assertEqual(learned["page"], "Page 1 of 1")
+        self.assertEqual(learned["pageSize"], "2")
+        self.assertIn("Learned (2)", learned["shown"])
+        self.assertIn("of 2 matching skills", learned["shown"])
+        self.assertFalse(learned["clearHidden"])
+        self.assertEqual(learned["clearText"], "Clear Learned filter")
+        self.assertEqual(snaps["refined"]["visible"], ["retired_custom"])
+        self.assertEqual(snaps["refined"]["pressed"], ["learned"])
+        self.assertIn("of 1 matching skills", snaps["refined"]["shown"])
+        self.assertEqual(snaps["reclicked"]["pressed"], ["total"])
+        self.assertEqual(snaps["reclicked"]["q"], "")
+        self.assertEqual(len(snaps["reclicked"]["visible"]), 2)
+        self.assertEqual(snaps["reclicked"]["page"], "Page 1 of 3")
+        self.assertEqual(snaps["amendments"]["visible"], ["proven_custom"])
+        self.assertEqual(snaps["cleared"]["pressed"], ["total"])
+        self.assertEqual(snaps["cleared"]["focused"], "total")
+        self.assertTrue(snaps["cleared"]["clearHidden"])
+        self.assertEqual(snaps["retired"]["visible"], ["retired_custom"])
+        self.assertEqual(snaps["total"]["pressed"], ["total"])
+        self.assertEqual(len(snaps["total"]["visible"]), 2)
+        self.assertEqual(sorted(snaps["custom"]["visible"]),
+                         ["proven_custom", "retired_custom"])
+        self.assertIn("of 3 matching skills", snaps["custom"]["shown"])
+        self.assertEqual(snaps["custom"]["page"], "Page 1 of 2")
+    def test_zero_count_tile_is_clickable_and_clears(self):
+        make(self.root, "a")
+        page = d.render_html(d.build_inventory([("system", self.root)]))
+        snaps = self.run_tile_harness(page, r"""
+tile('learned').dispatch('click');snap('zero');
+tile('learned').dispatch('click');snap('back');
+""")
+        self.assertEqual(snaps["zero"]["visible"], [])
+        self.assertEqual(snaps["zero"]["pressed"], ["learned"])
+        self.assertIn("Learned (0)", snaps["zero"]["shown"])
+        self.assertFalse(snaps["zero"]["clearHidden"])
+        self.assertEqual(snaps["back"]["pressed"], ["total"])
+        self.assertEqual(snaps["back"]["visible"], ["demo_skill"])
+
     def test_roots_are_required_not_built_in(self):
         with self.assertRaises(SystemExit) as caught:
             d.main([])
@@ -88,7 +262,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(readme.count("https://github.com/"), 1)
         for phrase in ("inspect and vet the repository", "run its tests",
                        "read only", "Invent no usage", "dedicated",
-                       "search, filters and pagination", "private and unpublished",
+                       "search, filters, pagination and clickable total tiles",
+                       "private and unpublished",
                        "no credentials", "no network calls",
                        "before any external write or publication"):
             self.assertIn(phrase, readme)

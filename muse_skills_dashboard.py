@@ -346,7 +346,7 @@ CSS = """
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:1180px;margin:auto;padding:28px 18px 48px}h1{font-size:2rem;margin:0 0 6px}h2{margin-top:30px}
 .muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{display:block;font-size:1.8rem}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat{width:100%;min-height:96px;border-width:2px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.stat strong{display:block;font-size:1.8rem}.stat:hover{border-color:var(--accent)}.stat[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.stat[aria-pressed="true"]::after{content:"\2713 Selected";display:block;margin-top:6px;font-weight:700;color:var(--accent)}.clear-tile{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
 .controls{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px;margin:20px 0}label{font-weight:650}
 input,select{width:100%;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
@@ -365,30 +365,56 @@ const cards=[...document.querySelectorAll('.card')],count=document.getElementByI
 const pageSize=document.getElementById('page-size');
 const pageLabels=[...document.querySelectorAll('.page-label')];
 const pageButtons=[...document.querySelectorAll('[data-page-action]')];
-let currentPage=1;
+const tiles=[...document.querySelectorAll('[data-tile-filter]')];
+const clearTile=document.getElementById('clear-tile');
+const tilePredicates={
+ total:()=>true,
+ proven_last_used:card=>card.dataset.evidence==='proven_last_used',
+ configured_in_prompt:card=>card.dataset.evidence==='configured_in_prompt',
+ unknown:card=>card.dataset.evidence==='unknown',
+ custom:card=>card.dataset.custom==='true',
+ learned:card=>card.dataset.learned==='true',
+ retired:card=>card.dataset.status==='retired',
+ amendments:card=>card.dataset.amendment==='true'};
+let currentPage=1,activeTile='total';
 function pageState(total,requested,size){
  const pages=Math.max(1,Math.ceil(total/size));
  const page=Math.min(Math.max(1,requested),pages);
  const start=total?(page-1)*size:0,end=Math.min(start+size,total);
  return {pages:pages,page:page,start:start,end:end};}
+function activeTileButton(){return tiles.find(tile=>tile.dataset.tileFilter===activeTile);}
 function apply(){const needle=q.value.trim().toLowerCase();
- const matching=cards.filter(card=>(!needle||card.textContent.toLowerCase().includes(needle))&&
+ const matching=cards.filter(card=>tilePredicates[activeTile](card)&&
+  (!needle||card.textContent.toLowerCase().includes(needle))&&
   filters.every(f=>!f.value||card.dataset[f.id]===f.value));
  const size=pageSize.value==='all'?Math.max(1,matching.length):Number(pageSize.value);
  const state=pageState(matching.length,currentPage,size);currentPage=state.page;
  const visible=new Set(matching.slice(state.start,state.end));
  cards.forEach(card=>{card.hidden=!visible.has(card);});
- count.textContent=matching.length?
+ const tile=activeTileButton();
+ const prefix=tile.dataset.tileLabel+' ('+tile.dataset.tileCount+'). ';
+ count.textContent=prefix+(matching.length?
   'Showing '+(state.start+1)+' to '+state.end+' of '+matching.length+' matching skills ('+cards.length+' total)':
-  'No skills match the current search and filters ('+cards.length+' total)';
+  'No skills match the current search and filters ('+cards.length+' total)');
+ clearTile.hidden=activeTile==='total';
+ clearTile.textContent='Clear '+tile.dataset.tileLabel+' filter';
  pageLabels.forEach(label=>{label.textContent='Page '+state.page+' of '+state.pages;});
  pageButtons.forEach(button=>{button.disabled=button.dataset.pageAction==='previous'?state.page<=1:state.page>=state.pages;});}
 function reset(){currentPage=1;apply();}
+function setTile(key){activeTile=key;q.value='';filters.forEach(f=>{f.value='';});
+ tiles.forEach(tile=>{tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===key));});
+ reset();}
 q.addEventListener('input',reset);filters.forEach(f=>f.addEventListener('change',reset));
 pageSize.addEventListener('change',reset);
+tiles.forEach(tile=>tile.addEventListener('click',()=>{
+ const key=tile.dataset.tileFilter;
+ setTile(key===activeTile&&key!=='total'?'total':key);}));
+clearTile.addEventListener('click',()=>{setTile('total');
+ tiles.find(tile=>tile.dataset.tileFilter==='total').focus();});
 pageButtons.forEach(button=>button.addEventListener('click',()=>{
  currentPage+=button.dataset.pageAction==='previous'?-1:1;apply();}));
 apply();
+
 """
 
 
@@ -408,15 +434,25 @@ def render_html(data: dict[str, Any]) -> str:
     skills, totals = data["skills"], data["totals"]
     e = lambda v: html.escape(str(v), quote=True)  # noqa: E731 - local escaper
     stats = [
-        ("Total skills", totals["skills"]),
-        ("Proven last used", totals["by_use_evidence"].get("proven_last_used", 0)),
-        ("Configured, use unproven", totals["by_use_evidence"].get("configured_in_prompt", 0)),
-        ("Use unknown", totals["by_use_evidence"].get("unknown", 0)),
-        ("Custom", totals["custom"]), ("Learned", totals["learned"]),
-        ("Retired", totals["by_status"].get("retired", 0)),
-        ("Amendments", totals["amendments"]),
+        ("total", "Total skills", totals["skills"]),
+        ("proven_last_used", "Proven last used",
+         totals["by_use_evidence"].get("proven_last_used", 0)),
+        ("configured_in_prompt", "Configured, use unproven",
+         totals["by_use_evidence"].get("configured_in_prompt", 0)),
+        ("unknown", "Use unknown", totals["by_use_evidence"].get("unknown", 0)),
+        ("custom", "Custom", totals["custom"]),
+        ("learned", "Learned", totals["learned"]),
+        ("retired", "Retired", totals["by_status"].get("retired", 0)),
+        ("amendments", "Amendments", totals["amendments"]),
     ]
-    stat_html = "".join(f'<div class="stat"><strong>{e(n)}</strong>{e(label)}</div>' for label, n in stats)
+    stat_html = "".join(
+        f'<button type="button" class="stat" data-tile-filter="{e(key)}" '
+        f'data-tile-label="{e(label)}" data-tile-count="{e(n)}" '
+        f'aria-pressed="{"true" if key == "total" else "false"}" '
+        f'aria-label="{"Show all skills" if key == "total" else f"Filter by {label}"}, {e(n)} skills">'
+        f'<strong>{e(n)}</strong><span>{e(label)}</span></button>'
+        for key, label, n in stats
+    )
     rows = "".join(
         f"<tr><td>{e(group)}</td><td>{e(', '.join(f'{k}: {v}' for k, v in values.items()))}</td></tr>"
         for group, values in [
@@ -440,7 +476,9 @@ def render_html(data: dict[str, Any]) -> str:
             details.append("Preferred: not recorded in supplied data")
         cards.append(
             f'<article class="card" data-source="{e(s["source"])}" data-status="{e(s["status"])}" '
-            f'data-evidence="{e(s["use_evidence"])}" data-category="{e(s["category"])}">'
+            f'data-evidence="{e(s["use_evidence"])}" data-category="{e(s["category"])}" '
+            f'data-custom="{str(s["custom"]).lower()}" data-learned="{str(s["learned"]).lower()}" '
+            f'data-amendment="{str(bool(s["amends"])).lower()}">'
             f'<h3>{e(s["title"])}</h3><code>{e(s["name"])}</code><p>{e(s["description"])}</p>'
             f'<div class="tags">{"".join(f"<span class=tag>{e(t)}</span>" for t in tags)}</div>'
             f'<p class="muted">{e(" · ".join(details))}</p></article>'
@@ -470,6 +508,7 @@ def render_html(data: dict[str, Any]) -> str:
 <title>Muse Skills Dashboard</title><style>{CSS}</style></head><body><main>
 <h1>Muse Skills Dashboard</h1>
 <p class="muted">Generated {e(data['generated_utc'])} from local skill metadata. This page makes no network calls.</p>
+<p class="muted">Select a total to list only those skills. Select it again, select Total skills, or use Clear to show all skills.</p>
 <section class="stats" aria-label="Totals">{stat_html}</section>
 <h2>Holistic view</h2><table><thead><tr><th scope="col">Breakdown</th><th scope="col">Counts</th></tr></thead><tbody>{rows}</tbody></table>
 <h2>How use is labelled</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in data['evidence_notes'])}</ul>
@@ -480,7 +519,7 @@ def render_html(data: dict[str, Any]) -> str:
 <label>Evidence<select id="evidence">{_options(s['use_evidence'] for s in skills)}</select></label>
 <label>Category<select id="category">{_options(s['category'] for s in skills)}</select></label>
 <label>Skills per page<select id="page-size"><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option><option value="all">All</option></select></label></div>
-<p id="shown" role="status" aria-live="polite"></p>{pagination('top')}
+<p id="shown" role="status" aria-live="polite"></p><button id="clear-tile" class="clear-tile" type="button" hidden>Clear tile filter</button>{pagination('top')}
 <section class="grid" aria-label="Skill list">{''.join(cards)}</section>{pagination('bottom')}{errors}
 </main><script>{JS}</script></body></html>
 """
