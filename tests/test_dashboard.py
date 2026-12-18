@@ -1,4 +1,5 @@
 import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest
+from html.parser import HTMLParser
 from unittest import mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -11,6 +12,31 @@ def make(root, folder, name="demo_skill", extra="", desc="A synthetic skill."):
         f'name: {name}\ntitle: "Demo <Skill>"\ndescription: {json.dumps(desc)}\n'
         f'category: Demo\ninclude_in_prompt: true\n{extra}')
     return p
+
+def extract_script(page):
+    class ScriptParser(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.in_script = False
+            self.parts = []
+            self.found = False
+        def handle_starttag(self, tag, attrs):
+            if tag == "script" and not self.found:
+                self.in_script = True
+                self.found = True
+        def handle_endtag(self, tag):
+            if tag == "script" and self.in_script:
+                self.in_script = False
+        def handle_data(self, data):
+            if self.in_script:
+                self.parts.append(data)
+    parser = ScriptParser()
+    parser.feed(page)
+    parser.close()
+    script = "".join(parser.parts)
+    if not parser.found or not script:
+        raise AssertionError("generated page has no script element with content")
+    return script
 
 class Tests(unittest.TestCase):
     def setUp(self):
@@ -151,7 +177,7 @@ class Tests(unittest.TestCase):
         if not node:
             self.skipTest("node unavailable for DOM behavior test")
         tiles, cards = self.parse_tiles_and_cards(page)
-        script = re.search(r"<script>(.*)</script>", page, re.S).group(1)
+        script = extract_script(page)
         config = {"tiles": tiles, "cards": cards, "script": script}
         harness = r"""
 const vm=require('vm');const config=JSON.parse(process.argv[1]);
@@ -239,6 +265,12 @@ tile('custom').dispatch('click');snap('custom');
                          ["proven_custom", "retired_custom"])
         self.assertIn("of 3 matching skills", snaps["custom"]["shown"])
         self.assertEqual(snaps["custom"]["page"], "Page 1 of 2")
+    def test_extract_script_handles_case_attributes_and_missing(self):
+        self.assertEqual(
+            extract_script('<SCRIPT type="text/javascript">go();</SCRIPT>'),
+            "go();")
+        with self.assertRaisesRegex(AssertionError, "no script element"):
+            extract_script("<p>none</p>")
     def test_zero_count_tile_is_clickable_and_clears(self):
         make(self.root, "a")
         page = d.render_html(d.build_inventory([("system", self.root)]))
