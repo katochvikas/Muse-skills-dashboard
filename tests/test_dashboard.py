@@ -135,9 +135,15 @@ class Tests(unittest.TestCase):
             r'<button type="button" class="stat" ([^>]+)>', page)]
         cards = []
         for attr_text, name in re.findall(
-                r'<article class="card" ([^>]+)><h3>[^<]*</h3><code>([^<]+)</code>', page):
+                r'<article class="card" ([^>]+)><div class="card-head"><h3>[^<]*</h3>.*?</div><code>([^<]+)</code>', page):
             card = attrs(attr_text); card["name"] = name; cards.append(card)
         return tiles, cards
+    @staticmethod
+    def parse_breakdowns(page):
+        def attrs(text):
+            return dict(re.findall(r'([a-z][a-z0-9-]*)="([^"]*)"', text))
+        return [attrs(m) for m in re.findall(
+            r'<button type="button" class="breakdown-button" ([^>]+)>', page)]
     def test_tile_counts_match_exact_card_sets(self):
         page = self.tile_fixture_page()
         tiles, cards = self.parse_tiles_and_cards(page)
@@ -177,41 +183,79 @@ class Tests(unittest.TestCase):
         if not node:
             self.skipTest("node unavailable for DOM behavior test")
         tiles, cards = self.parse_tiles_and_cards(page)
+        breakdowns = self.parse_breakdowns(page)
         script = extract_script(page)
-        config = {"tiles": tiles, "cards": cards, "script": script}
+        config = {"tiles": tiles, "cards": cards, "breakdowns": breakdowns,
+                  "script": script}
         harness = r"""
 const vm=require('vm');const config=JSON.parse(process.argv[1]);
 class El{constructor(dataset={},text=''){this.dataset=dataset;this.textContent=text;
- this.value='';this.hidden=false;this.disabled=false;this.listeners={};this.attrs={};}
+ this.value='';this.hidden=false;this.disabled=false;this.listeners={};this.attrs={};
+ this.children=[];this.options=[];this.selectedIndex=0;this.tagName='DIV';this.className='';
+ this.classes=new Set();const self=this;
+ this.classList={toggle:(name,force)=>{if(force)self.classes.add(name);else self.classes.delete(name);},
+  contains:name=>self.classes.has(name)};}
  addEventListener(name,fn){this.listeners[name]=fn;}
- dispatch(name){this.listeners[name]();}
+ dispatch(name,event={}){this.listeners[name](event);}
  setAttribute(name,value){this.attrs[name]=value;}
  getAttribute(name){return this.attrs[name];}
- focus(){global.focused=this.dataset.tileFilter||this.id;}}
-const byId={};['q','source','status','evidence','category','shown','clear-tile']
+ appendChild(child){this.children=this.children.filter(item=>item!==child);this.children.push(child);return child;}
+ replaceChildren(...items){this.children=items;}
+ focus(){global.focused=this.dataset.tileFilter||this.id;document.activeElement=this;}}
+const byId={};['q','source','status','evidence','category','shown','clear-tile','skill-list','active-chips','empty-state','empty-clear']
  .forEach(id=>{byId[id]=new El();byId[id].id=id;});
-byId['page-size']=new El();byId['page-size'].id='page-size';byId['page-size'].value='12';
+byId.q.tagName='INPUT';
+['source','status','evidence','category'].forEach(id=>{
+ byId[id].tagName='SELECT';byId[id].dataset.label=id[0].toUpperCase()+id.slice(1);
+ const values=[...new Set(config.cards.map(c=>c['data-'+id]))];
+ byId[id].options=[{value:'',textContent:'All'},...values.map(v=>({value:v,textContent:v}))];});
+byId['page-size']=new El();byId['page-size'].id='page-size';byId['page-size'].value='12';byId['page-size'].tagName='SELECT';
+byId.sort=new El();byId.sort.id='sort';byId.sort.value='title';byId.sort.tagName='SELECT';
+byId.sort.options=[['title','Title'],['name','Skill name'],['category','Category'],['source','Source'],['evidence','Evidence'],['last_newest','Last used, newest first'],['last_oldest','Last used, oldest first']]
+ .map(([value,textContent])=>({value,textContent}));
+Object.defineProperty(byId.sort,'selectedIndex',{get(){return this.options.findIndex(o=>o.value===this.value);}});
 const tileEls=config.tiles.map(t=>{const el=new El({
  tileFilter:t['data-tile-filter'],tileLabel:t['data-tile-label'],
  tileCount:t['data-tile-count']});el.attrs['aria-pressed']=t['aria-pressed'];return el;});
+const breakdownEls=config.breakdowns.map(b=>{const el=new El({
+ breakdownField:b['data-breakdown-field'],breakdownValue:b['data-breakdown-value'],
+ breakdownCount:b['data-breakdown-count']});el.attrs['aria-pressed']='false';return el;});
+const viewEls=['cards','list'].map(view=>{const el=new El({view});el.attrs['aria-pressed']=String(view==='cards');return el;});
 const cardEls=config.cards.map(c=>{const el=new El({
- source:c['data-source'],status:c['data-status'],evidence:c['data-evidence'],
- category:c['data-category'],custom:c['data-custom'],learned:c['data-learned'],
- amendment:c['data-amendment']},c.name+' '+c['data-category']);el.name=c.name;return el;});
+ name:c['data-name'],title:c['data-title'],source:c['data-source'],status:c['data-status'],
+ evidence:c['data-evidence'],category:c['data-category'],custom:c['data-custom'],
+ learned:c['data-learned'],amendment:c['data-amendment'],lastUsed:c['data-last-used'],
+ search:c['data-search']},c.name+' '+c['data-category']);el.name=c.name;byId['skill-list'].children.push(el);return el;});
 const labels=[new El(),new El()];
 const pageButtons=['previous','next','previous','next'].map(a=>new El({pageAction:a}));
-global.document={getElementById:id=>byId[id],querySelectorAll:sel=>
- sel==='.card'?cardEls:sel==='.page-label'?labels:
- sel==='[data-page-action]'?pageButtons:tileEls};
+let keyHandler=null;
+global.document={activeElement:null,getElementById:id=>byId[id],
+ createElement:()=>new El(),addEventListener:(name,fn)=>{if(name==='keydown')keyHandler=fn;},
+ querySelectorAll:sel=>sel==='.card'?cardEls:sel==='.page-label'?labels:
+ sel==='[data-page-action]'?pageButtons:sel==='[data-breakdown-field]'?breakdownEls:
+ sel==='[data-view]'?viewEls:tileEls};
 const snaps={};global.focused='';
+function ordered(){return byId['skill-list'].children;}
 function snap(label){snaps[label]={
- visible:cardEls.filter(c=>!c.hidden).map(c=>c.name),
+ visible:ordered().filter(c=>!c.hidden).map(c=>c.name),
+ matching:ordered().filter(c=>c.classes.has('is-matching')).map(c=>c.name),
+ pageHidden:ordered().filter(c=>c.classes.has('is-page-hidden')).map(c=>c.name),
  pressed:tileEls.filter(t=>t.attrs['aria-pressed']==='true').map(t=>t.dataset.tileFilter),
  q:byId.q.value,filters:['source','status','evidence','category'].map(id=>byId[id].value),
  page:labels[0].textContent,shown:byId.shown.textContent,
  clearHidden:byId['clear-tile'].hidden,clearText:byId['clear-tile'].textContent,
- focused:global.focused,pageSize:byId['page-size'].value};}
+ focused:global.focused,pageSize:byId['page-size'].value,sort:byId.sort.value,
+ chips:byId['active-chips'].children.map(c=>c.textContent),
+ breakdownPressed:breakdownEls.filter(b=>b.attrs['aria-pressed']==='true')
+  .map(b=>b.dataset.breakdownField+':'+b.dataset.breakdownValue+':'+b.dataset.breakdownCount),
+ viewPressed:viewEls.filter(v=>v.attrs['aria-pressed']==='true').map(v=>v.dataset.view),
+ listView:byId['skill-list'].classes.has('list-view'),
+ emptyHidden:byId['empty-state'].hidden};}
 function tile(key){return tileEls.find(t=>t.dataset.tileFilter===key);}
+function breakdown(field,value){return breakdownEls.find(b=>b.dataset.breakdownField===field&&b.dataset.breakdownValue===value);}
+function view(key){return viewEls.find(v=>v.dataset.view===key);}
+function chip(index){return byId['active-chips'].children[index];}
+function key(value,target){let prevented=false;keyHandler({key:value,target:target||{tagName:'BODY'},preventDefault:()=>{prevented=true;}});return prevented;}
 vm.runInThisContext('(function(){'+config.script+'})()');
 """ + actions + "\nconsole.log(JSON.stringify(snaps));\n"
         result = subprocess.run([node, "-e", harness, json.dumps(config)],
@@ -285,6 +329,139 @@ tile('learned').dispatch('click');snap('back');
         self.assertEqual(snaps["back"]["pressed"], ["total"])
         self.assertEqual(snaps["back"]["visible"], ["demo_skill"])
 
+    def evolution_fixture_page(self):
+        system = Path(self.tmp.name) / "evo-system"; system.mkdir()
+        custom = Path(self.tmp.name) / "evo-custom"; custom.mkdir()
+        specs = [
+            (system, "a", "zebra_skill", "Zebra Café", "Travel", "Café route planning", True, ""),
+            (system, "b", "alpha_skill", "Alpha Notes", "Writing", "Plain notes", True, ""),
+            (custom, "a", "middle_skill", "Middle Travel", "Travel", "Route notes", False,
+             "skill_improvement:\n  managed: true\n  status: retired\n"),
+            (custom, "b", "beta_skill", "Beta Café", "Food", "Cafe recipes", True, ""),
+        ]
+        for root, folder, name, title, category, desc, prompt, extra in specs:
+            path = make(root, folder, name, extra=extra, desc=desc)
+            text = (path/"skill.yaml").read_text()
+            text = text.replace('title: "Demo <Skill>"', f'title: {json.dumps(title)}')
+            text = text.replace('category: Demo', f'category: {category}')
+            if not prompt:
+                text = text.replace('include_in_prompt: true', 'include_in_prompt: false')
+            (path/"skill.yaml").write_text(text)
+        data = d.build_inventory(
+            [("system", system), ("custom", custom)],
+            {"zebra_skill": 1767225600000, "alpha_skill": 1735689600000})
+        data["generated_utc"] = "2026-01-03T00:00:00Z"
+        data["errors"] = ["synthetic warning"]
+        return d.render_html(data)
+    def test_evolution_controls_security_and_freshness(self):
+        page = self.evolution_fixture_page()
+        for marker in ('id="sort"', 'value="last_newest"', 'value="last_oldest"',
+                       'id="active-chips"', 'data-breakdown-field="category"',
+                       'data-breakdown-field="source"', 'data-breakdown-field="status"',
+                       'data-breakdown-field="evidence"', '<meter ',
+                       'data-view="cards"', 'data-view="list"',
+                       'Snapshot generated 2026-01-03T00:00:00Z',
+                       '1 collection warning', 'href="#warnings"',
+                       '<details><summary>How use is labelled</summary>',
+                       '2 days before snapshot', '>Retired</span>',
+                       'class="skip-link"', 'min-height:44px',
+                       'prefers-reduced-motion:reduce', '@media print',
+                       '.card.is-matching{display:block!important;',
+                       'Press slash to focus search'):
+            self.assertIn(marker, page)
+        for forbidden in (' onclick=', ' style=', 'innerHTML', 'eval(',
+                          'localStorage', 'sessionStorage', 'fetch(',
+                          'XMLHttpRequest', 'http://', 'https://'):
+            self.assertNotIn(forbidden, page)
+        breakdowns = self.parse_breakdowns(page)
+        travel = [b for b in breakdowns if b["data-breakdown-field"] == "category"
+                  and b["data-breakdown-value"] == "Travel"]
+        self.assertEqual(travel[0]["data-breakdown-count"], "2")
+        self.assertIn("2 skills", travel[0]["aria-label"])
+    def test_evolution_sort_search_breakdown_view_keyboard_and_print(self):
+        snaps = self.run_tile_harness(self.evolution_fixture_page(), r"""
+snap('initial');
+byId.sort.value='last_newest';byId.sort.dispatch('change');snap('newest');
+byId.sort.value='last_oldest';byId.sort.dispatch('change');snap('oldest');
+byId.sort.value='name';byId.sort.dispatch('change');snap('name');
+byId.q.value='cafe route';byId.q.dispatch('input');snap('tokens');
+chip(0).dispatch('click');snap('chipRemoved');
+byId.q.value='zzz';byId.category.value='Food';tile('custom').dispatch('click');
+breakdown('category','Travel').dispatch('click');snap('breakdown');
+byId['page-size'].value='1';byId['page-size'].dispatch('change');
+pageButtons[1].dispatch('click');snap('page2');
+view('list').dispatch('click');snap('list');
+key('/');snap('slash');
+key('/',byId.q);snap('slashTyping');
+byId.q.value='cafe';byId.q.dispatch('input');snap('search');
+key('Escape',byId.q);snap('escapeSearch');
+key('Escape');snap('escapeClear');
+byId.q.value='no match';byId.q.dispatch('input');snap('empty');
+byId['empty-clear'].dispatch('click');snap('emptyCleared');
+""")
+        self.assertEqual(snaps["initial"]["visible"],
+                         ["alpha_skill", "beta_skill", "middle_skill", "zebra_skill"])
+        self.assertEqual(snaps["newest"]["visible"],
+                         ["zebra_skill", "alpha_skill", "beta_skill", "middle_skill"])
+        self.assertEqual(snaps["oldest"]["visible"],
+                         ["alpha_skill", "zebra_skill", "beta_skill", "middle_skill"])
+        self.assertEqual(snaps["name"]["visible"],
+                         ["alpha_skill", "beta_skill", "middle_skill", "zebra_skill"])
+        self.assertEqual(snaps["tokens"]["visible"], ["zebra_skill"])
+        self.assertEqual(snaps["tokens"]["chips"],
+                         ["Search: cafe route ×", "Clear all filters"])
+        self.assertEqual(len(snaps["chipRemoved"]["visible"]), 4)
+        self.assertEqual(snaps["chipRemoved"]["chips"], [])
+        breakdown = snaps["breakdown"]
+        self.assertEqual(breakdown["visible"], ["middle_skill", "zebra_skill"])
+        self.assertEqual(breakdown["matching"], breakdown["visible"])
+        self.assertEqual(breakdown["pressed"], ["total"])
+        self.assertEqual((breakdown["q"], breakdown["filters"]),
+                         ("", ["", "", "", "Travel"]))
+        self.assertEqual(breakdown["breakdownPressed"], ["category:Travel:2"])
+        self.assertIn("of 2 matching skills", breakdown["shown"])
+        self.assertEqual(snaps["page2"]["page"], "Page 2 of 2")
+        self.assertEqual(snaps["page2"]["matching"],
+                         ["middle_skill", "zebra_skill"])
+        self.assertEqual(snaps["page2"]["pageHidden"], ["middle_skill"])
+        self.assertEqual(snaps["list"]["page"], "Page 2 of 2")
+        self.assertEqual(snaps["list"]["viewPressed"], ["list"])
+        self.assertTrue(snaps["list"]["listView"])
+        self.assertEqual(snaps["slash"]["focused"], "q")
+        self.assertEqual(snaps["search"]["visible"], ["zebra_skill"])
+        self.assertEqual(snaps["escapeSearch"]["q"], "")
+        self.assertEqual(snaps["escapeSearch"]["filters"], ["", "", "", "Travel"])
+        self.assertEqual(snaps["escapeClear"]["filters"], ["", "", "", ""])
+        self.assertEqual(snaps["escapeClear"]["sort"], "name")
+        self.assertEqual(snaps["escapeClear"]["viewPressed"], ["list"])
+        self.assertFalse(snaps["empty"]["emptyHidden"])
+        self.assertEqual(snaps["emptyCleared"]["q"], "")
+        self.assertEqual(len(snaps["emptyCleared"]["visible"]), 1)
+        self.assertEqual(snaps["emptyCleared"]["pageSize"], "1")
+    def test_chips_remove_each_refinement_and_clear_all_preserves_view_sort(self):
+        snaps = self.run_tile_harness(self.evolution_fixture_page(), r"""
+byId.sort.value='category';byId.sort.dispatch('change');
+view('list').dispatch('click');
+tile('custom').dispatch('click');
+byId.q.value='cafe';byId.q.dispatch('input');
+byId.category.value='Food';byId.category.dispatch('change');snap('all');
+chip(0).dispatch('click');snap('tileRemoved');
+chip(0).dispatch('click');snap('searchRemoved');
+chip(1).dispatch('click');snap('cleared');
+""")
+        self.assertEqual(snaps["all"]["chips"], [
+            "Tile: Custom ×", "Search: cafe ×", "Category: Food ×",
+            "Clear all filters"])
+        self.assertEqual(snaps["tileRemoved"]["pressed"], ["total"])
+        self.assertEqual(snaps["tileRemoved"]["q"], "cafe")
+        self.assertEqual(snaps["searchRemoved"]["q"], "")
+        self.assertEqual(snaps["searchRemoved"]["filters"], ["", "", "", "Food"])
+        self.assertEqual(snaps["cleared"]["filters"], ["", "", "", ""])
+        self.assertEqual(snaps["cleared"]["sort"], "category")
+        self.assertEqual(snaps["cleared"]["viewPressed"], ["list"])
+        self.assertEqual(snaps["cleared"]["chips"], [])
+
+
     def test_roots_are_required_not_built_in(self):
         with self.assertRaises(SystemExit) as caught:
             d.main([])
@@ -294,7 +471,9 @@ tile('learned').dispatch('click');snap('back');
         self.assertEqual(readme.count("https://github.com/"), 1)
         for phrase in ("inspect and vet the repository", "run its tests",
                        "read only", "Invent no usage", "dedicated",
-                       "search, filters, pagination and clickable total tiles",
+                       "search, filters, pagination, clickable total tiles, sorting",
+                       "breakdowns, active filter chips, cards or compact list view",
+                       "CodeQL", "every code change",
                        "private and unpublished",
                        "no credentials", "no network calls",
                        "before any external write or publication"):

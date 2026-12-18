@@ -14,7 +14,9 @@ First inspect and vet the repository code and documentation before running
 anything, then run its tests. If it is safe, use it read only with my own
 canonical skill metadata and proven use evidence. Invent no usage counts or
 dates, and label configuration and unknowns plainly. Create a dedicated
-dashboard space with search, filters, pagination and clickable total tiles. Keep my personal
+dashboard space with search, filters, pagination, clickable total tiles, sorting,
+breakdowns, active filter chips, cards or compact list view, keyboard shortcuts
+and print support. Run CodeQL on every code change. Keep my personal
 inventory private and unpublished. The dashboard must use no credentials and
 make no network calls. Ask me before any external write or publication.
 ```
@@ -29,7 +31,23 @@ make no network calls. Ask me before any external write or publication.
   returns to page one and lists exactly that tile count. Selecting the same
   tile again, selecting Total skills or using Clear shows all skills. Search
   and dropdown filters can then narrow within the selected tile set.
-- Search plus source, status, evidence and category filters
+- Search plus source, status, evidence and category filters. Search matches
+  every word and treats accents as optional, so `cafe route` can match
+  `Café route`.
+- Sort by title, skill name, category, source, evidence, or last used newest
+  or oldest. Skills without a proven date stay last in both date orders.
+- Clickable category, source, status and evidence breakdowns with exact
+  counts and meters. Selecting one lists exactly that count.
+- Removable active filter chips and Clear all. Clear all preserves page
+  size, sort and view.
+- Cards or Compact list view for the current page, kept only in page memory.
+- Prominent snapshot generation time, warning count near the top, and a
+  compact evidence explanation. Relative last used age is measured against
+  the snapshot generation time, beside the exact UTC timestamp.
+- Keyboard support: press slash outside a form field to focus search, and
+  Escape to clear search or refinements.
+- Print output includes every matching skill, not only the current page,
+  while hiding controls and keeping evidence and snapshot date.
 - Accessible pagination with previous and next controls, page and result
   counts, and 12, 24, 48 or all skills per page. Search, filter and page
   size changes return to the first page, and page numbers are clamped to
@@ -162,7 +180,9 @@ python3 -m unittest discover -s tests -v
 python3 -m compileall -q muse_skills_dashboard.py tests
 ```
 
-Tests cover evidence labels, private field exclusion, retired skills,
+Tests cover sorting, token and accent tolerant search, breakdown counts,
+active filter chips, view toggle, keyboard shortcuts, print matching markers,
+evidence labels, private field exclusion, retired skills,
 cross-site scripting escaping, content security policy, symlink escape,
 oversized metadata, unsafe names and YAML, duplicates, JSON validation,
 preferred skills, amendments, clickable tile counts and exact sets,
@@ -186,8 +206,16 @@ See `SECURITY.md` for the threat model and reporting notes.
 Keep the metadata allowlist small. When Muse adds a field, decide whether it
 is safe and useful before collecting it, add bounds and tests, and bump
 `schema_version` for incompatible JSON changes. Preserve the distinction
-between proven use, configuration and unknown. Run the full test suite and a
-secret scan before every release.
+between proven use, configuration and unknown.
+
+For every code change, run the full test suite, generate the synthetic
+example, run a privacy and secret scan over the generic files and generated
+synthetic outputs, and run CodeQL for Python and GitHub Actions before any
+push. Audit each CodeQL alert in context. Fix real issues in code rather
+than dismissing them, add a regression test, and rerun CodeQL until the
+changed code is clean or a documented false positive remains. Push only
+after exact approval, then verify the read back, release and fresh GitHub
+CodeQL scan.
 
 ## Releases
 
