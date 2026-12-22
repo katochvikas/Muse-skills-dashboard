@@ -15,8 +15,9 @@ anything, then run its tests. If it is safe, use it read only with my own
 canonical skill metadata and proven use evidence. Invent no usage counts or
 dates, and label configuration and unknowns plainly. Create a dedicated
 dashboard space with search, filters, pagination, clickable total tiles, sorting,
-breakdowns, active filter chips, cards or compact list view, keyboard shortcuts
-and print support. Run CodeQL on every code change. Keep my personal
+breakdowns, active filter chips, cards or compact list view,
+flag and timestamp age filters, dynamic facet counts,
+detail dialog, amendment target jump, insight presets, structured search qualifiers, copy skill name, keyboard shortcuts and print support. Run CodeQL on every code change. Keep my personal
 inventory private and unpublished. The dashboard must use no credentials and
 make no network calls. Ask me before any external write or publication.
 ```
@@ -31,24 +32,51 @@ make no network calls. Ask me before any external write or publication.
   returns to page one and lists exactly that tile count. Selecting the same
   tile again, selecting Total skills or using Clear shows all skills. Search
   and dropdown filters can then narrow within the selected tile set.
-- Search plus source, status, evidence and category filters. Search matches
-  every word and treats accents as optional, so `cafe route` can match
-  `Café route`.
+- Search plus source, status, evidence, category, flag and timestamp age
+  filters. Search matches every word and treats accents as optional, so
+  `cafe route` can match `Café route`. Flag choices cover learned, custom,
+  retired, amendments, missing amendment targets and prompt configuration.
+  Preferred appears only when a preferred list was supplied. Timestamp age
+  buckets use the snapshot generation time and describe timestamp age only,
+  never activity or frequency. Dropdown option counts update dynamically
+  against the tile, search and other active filters.
+- Insight presets with exact counts for Custom and Learned, Retired and
+  Configured in prompt, Installed and Use unknown, Learned and Use unknown,
+  and Amendment target missing. Selecting one lists exactly that set.
+  Pressed state follows the current tile, search and dropdown state.
+- Structured search qualifiers can be combined with plain words:
+  `category:travel`, `source:custom`, `status:retired`,
+  `evidence:proven`, `evidence:configured`, `evidence:unknown`,
+  `name:notes`, `amends:base`, `is:learned`, `is:custom`, `is:retired`,
+  `is:amendment`, `is:configured` and `is:preferred`. Category values can
+  match part of a multiword category. Unknown fields fall back to literal
+  text search. Preferred matches only when supplied data marks it true.
 - Sort by title, skill name, category, source, evidence, or last used newest
   or oldest. Skills without a proven date stay last in both date orders.
 - Clickable category, source, status and evidence breakdowns with exact
-  counts and meters. Selecting one lists exactly that count.
+  global snapshot counts and meters. Selecting one lists exactly that count.
+- A Details dialog for every skill, using only already collected metadata.
+  It shows evidence, prompt configuration, learned and custom flags,
+  preferred state, amendment target, exact last used time and age at
+  snapshot. Preferred unknown stays plain when no list was supplied.
+  Copy skill name copies only the skill name through the clipboard.
+  Copied names can reveal personal inventory, so share them with care.
+- Amendment target jump when the target is in the inventory. It clears
+  refinements, preserves sort, view and page size, opens the target page,
+  focuses the target card and highlights it briefly. Missing targets are
+  labelled and have no dead button.
 - Removable active filter chips and Clear all. Clear all preserves page
   size, sort and view.
 - Cards or Compact list view for the current page, kept only in page memory.
 - Prominent snapshot generation time, warning count near the top, and a
   compact evidence explanation. Relative last used age is measured against
   the snapshot generation time, beside the exact UTC timestamp.
-- Keyboard support: press slash outside a form field to focus search, and
-  Escape to clear search or refinements.
+- Keyboard support: press slash outside a form field to focus search, N or
+  P for next or previous page, and Escape to close the detail dialog first
+  or clear search or refinements. Modifier shortcuts are ignored.
 - Print output includes every matching skill, not only the current page,
   while hiding controls and keeping evidence and snapshot date.
-- Accessible pagination with previous and next controls, page and result
+- Accessible pagination with first, previous, next and last controls, page and result
   counts, and 12, 24, 48 or all skills per page. Search, filter and page
   size changes return to the first page, and page numbers are clamped to
   the matching results.
@@ -180,8 +208,10 @@ python3 -m unittest discover -s tests -v
 python3 -m compileall -q muse_skills_dashboard.py tests
 ```
 
-Tests cover sorting, token and accent tolerant search, breakdown counts,
-active filter chips, view toggle, keyboard shortcuts, print matching markers,
+Tests cover sorting, token and accent tolerant search, structured search qualifiers, insight presets, copy skill name success and failure, breakdown counts,
+flag and timestamp age intersections, dynamic facet counts, detail dialog,
+amendment target jump, active filter chips, view toggle, keyboard shortcuts,
+print matching markers,
 evidence labels, private field exclusion, retired skills,
 cross-site scripting escaping, content security policy, symlink escape,
 oversized metadata, unsafe names and YAML, duplicates, JSON validation,

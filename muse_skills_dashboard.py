@@ -349,14 +349,15 @@ main{max-width:1180px;margin:auto;padding:28px 18px 48px}h1{font-size:2rem;margi
 .muted{color:var(--muted)}.snapshot{border:2px solid var(--accent);border-radius:14px;padding:14px 16px;background:var(--card);margin:16px 0}.snapshot strong{font-size:1.05rem}.warning-link{color:var(--warn);font-weight:750}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat{width:100%;min-height:96px;border-width:2px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.stat strong{display:block;font-size:1.8rem}.stat:hover{border-color:var(--accent)}.stat[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.stat[aria-pressed="true"]::after{content:"\2713 Selected";display:block;margin-top:6px;font-weight:700;color:var(--accent)}
-button,input,select{min-height:44px}.clear-tile,.chip,.view-button,.breakdown-button{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+button,input,select{min-height:44px}.clear-tile,.chip,.view-button,.breakdown-button,.details-button,.amendment-jump,.dialog-close,.preset-button,.copy-name{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.preset-button{text-align:left}.preset-button strong{display:block;font-size:1.25rem}.preset-button[aria-pressed="true"]{border:2px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}.preset-button[aria-pressed="true"] .preset-name::after{content:" \2713 Selected";color:var(--accent)}
 .breakdowns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.breakdown{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.breakdown h3{margin-top:0}.breakdown-button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:left;margin:8px 0}.breakdown-button meter{grid-column:1/-1;width:100%;height:12px}.breakdown-button[aria-pressed="true"]{border:2px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}.breakdown-button[aria-pressed="true"] .breakdown-name::after{content:" \2713 Selected";color:var(--accent)}
-.controls{display:grid;grid-template-columns:2fr repeat(6,1fr);gap:10px;margin:20px 0}label{font-weight:650}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0}.controls label:first-child{grid-column:span 2}label{font-weight:650}
 input,select{width:100%;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.chip{border-radius:999px}.chip.clear-all{font-weight:750;border-color:var(--accent)}
 .view-toggle{display:flex;gap:8px;align-items:center;margin:12px 0}.view-button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:750}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.grid.list-view{grid-template-columns:1fr}.grid.list-view .card{padding:10px 14px}.grid.list-view .card p{margin:4px 0}.grid.list-view .tags{margin:6px 0}
-.card h3{margin:0 0 4px}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.status-badge{border:2px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:750;white-space:nowrap}.status-retired{border-color:var(--warn);color:var(--warn)}
+.card h3{margin:0 0 4px}.card.is-highlight{outline:4px solid var(--accent);outline-offset:2px}.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--text);padding:20px}dialog::backdrop{background:rgba(0,0,0,.55)}dialog dl{display:grid;grid-template-columns:minmax(130px,1fr) 2fr;gap:8px 14px}dialog dt{font-weight:750}dialog dd{margin:0;overflow-wrap:anywhere}@media(max-width:460px){dialog dl{grid-template-columns:1fr}dialog{padding:14px}}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.status-badge{border:2px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:750;white-space:nowrap}.status-retired{border-color:var(--warn);color:var(--warn)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tag{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.85rem}
 code{overflow-wrap:anywhere}.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
 .pagination button{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
@@ -364,11 +365,12 @@ code{overflow-wrap:anywhere}.pagination{display:flex;flex-wrap:wrap;align-items:
 [hidden]{display:none!important}@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
 @media(max-width:460px){.controls{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-@media print{body{background:#fff;color:#000}main{max-width:none;padding:0}.skip-link,.controls,.chips,.view-toggle,.pagination,.clear-tile,.stats,.breakdowns,.no-print{display:none!important}.card.is-matching{display:block!important;break-inside:avoid;border-color:#555;margin:0 0 10px}.card:not(.is-matching){display:none!important}.grid{display:block}.snapshot{border-color:#555}}
+@media print{body{background:#fff;color:#000}main{max-width:none;padding:0}.skip-link,.controls,.chips,.view-toggle,.pagination,.clear-tile,.stats,.breakdowns,.presets,.no-print,.card-actions,dialog{display:none!important}.card.is-matching{display:block!important;break-inside:avoid;border-color:#555;margin:0 0 10px}.card:not(.is-matching){display:none!important}.grid{display:block}.snapshot{border-color:#555}}
 """
 
 JS = r"""
-const q=document.getElementById('q'),filters=['source','status','evidence','category'].map(id=>document.getElementById(id));
+const q=document.getElementById('q');
+const filters=['source','status','evidence','category','flag','recency'].map(id=>document.getElementById(id));
 const cards=[...document.querySelectorAll('.card')],count=document.getElementById('shown');
 const pageSize=document.getElementById('page-size'),sortSelect=document.getElementById('sort');
 const grid=document.getElementById('skill-list'),chips=document.getElementById('active-chips');
@@ -377,8 +379,19 @@ const pageLabels=[...document.querySelectorAll('.page-label')];
 const pageButtons=[...document.querySelectorAll('[data-page-action]')];
 const tiles=[...document.querySelectorAll('[data-tile-filter]')];
 const breakdowns=[...document.querySelectorAll('[data-breakdown-field]')];
+const presets=[...document.querySelectorAll('[data-preset]')];
 const viewButtons=[...document.querySelectorAll('[data-view]')];
+const detailButtons=[...document.querySelectorAll('.details-button')];
+const amendmentButtons=[...document.querySelectorAll('.card .amendment-jump')];
 const clearTile=document.getElementById('clear-tile');
+const dialog=document.getElementById('detail-dialog');
+const detailClose=document.getElementById('detail-close');
+const detailAmendmentJump=document.getElementById('detail-amendment-jump');
+const detailCopyName=document.getElementById('detail-copy-name');
+const detailCopyStatus=document.getElementById('detail-copy-status');
+const detailFields={};
+['title','name','description','source','status','category','evidence','prompt','learned','custom','preferred','amends','last-used','relative-age']
+ .forEach(key=>{detailFields[key]=document.getElementById('detail-'+key);});
 const tilePredicates={
  total:()=>true,
  proven_last_used:card=>card.dataset.evidence==='proven_last_used',
@@ -388,8 +401,27 @@ const tilePredicates={
  learned:card=>card.dataset.learned==='true',
  retired:card=>card.dataset.status==='retired',
  amendments:card=>card.dataset.amendment==='true'};
+const flagPredicates={
+ '':()=>true,
+ learned:card=>card.dataset.learned==='true',
+ custom:card=>card.dataset.custom==='true',
+ retired:card=>card.dataset.status==='retired',
+ amendments:card=>card.dataset.amendment==='true',
+ amendment_target_missing:card=>card.dataset.amendment==='true'&&card.dataset.amendsTargetExists!=='true',
+ configured_in_prompt:card=>card.dataset.prompt==='true',
+ preferred:card=>card.dataset.preferred==='true'};
+const presetStates={
+ custom_learned:{tile:'custom',filters:{flag:'learned'}},
+ retired_configured:{tile:'retired',filters:{flag:'configured_in_prompt'}},
+ installed_unknown:{tile:'total',filters:{status:'installed',evidence:'unknown'}},
+ learned_unknown:{tile:'learned',filters:{evidence:'unknown'}},
+ amendment_target_missing:{tile:'total',filters:{flag:'amendment_target_missing'}}};
+function presetIsActive(key){
+ const preset=presetStates[key];
+ return Boolean(preset)&&activeTile===preset.tile&&!q.value.trim()&&
+  filters.every(filter=>filter.value===(preset.filters[filter.id]||''));}
 const evidenceOrder={proven_last_used:0,configured_in_prompt:1,unknown:2};
-let currentPage=1,activeTile='total',activeView='cards';
+let currentPage=1,activeTile='total',activeView='cards',lastDetailOpener=null,highlightTimer=null,currentDetailName='';
 function pageState(total,requested,size){
  const pages=Math.max(1,Math.ceil(total/size));
  const page=Math.min(Math.max(1,requested),pages);
@@ -414,39 +446,81 @@ function compareCards(a,b){
  return compareText(a.dataset[field],b.dataset[field])||byName;}
 function sortCards(){[...cards].sort(compareCards).forEach(card=>grid.appendChild(card));}
 function activeTileButton(){return tiles.find(tile=>tile.dataset.tileFilter===activeTile);}
+function optionLabel(option){
+ return option.dataset&&option.dataset.label?option.dataset.label:option.textContent.replace(/\s+\(\d+\)$/,'');}
 function filterLabel(filter){
  const option=[...filter.options].find(item=>item.value===filter.value);
- return option?option.textContent:filter.value;}
-function makeChip(label,action){
+ return option?optionLabel(option):filter.value;}
+function filterMatches(card,filter,value){
+ const chosen=value===undefined?filter.value:value;
+ if(!chosen)return true;
+ if(filter.id==='flag')return Boolean(flagPredicates[chosen]&&flagPredicates[chosen](card));
+ if(filter.id==='recency')return card.dataset.recency===chosen;
+ return card.dataset[filter.id]===chosen;}
+function searchTokenMatches(card,token){
+ const split=token.indexOf(':');
+ const field=split>0?token.slice(0,split):'';
+ const value=split>0?token.slice(split+1):'';
+ const plain=()=>fold(card.dataset.search||card.textContent).includes(token);
+ if(!value)return plain();
+ if(field==='category'){
+  const category=fold(card.dataset.category);
+  return category.split(/[^a-z0-9]+/).some(part=>part.includes(value))||
+   category.replace(/[^a-z0-9]/g,'').includes(value.replace(/[^a-z0-9]/g,''));}
+ if(field==='source')return fold(card.dataset.source)===value;
+ if(field==='status')return fold(card.dataset.status)===value;
+ if(field==='evidence'){
+  const aliases={proven:'proven_last_used',configured:'configured_in_prompt',unknown:'unknown'};
+  return card.dataset.evidence===(aliases[value]||value);}
+ if(field==='name')return fold(card.dataset.name).includes(value);
+ if(field==='amends')return fold(card.dataset.amends||'').includes(value);
+ if(field==='is'){
+  const flags={learned:card.dataset.learned==='true',custom:card.dataset.custom==='true',
+   retired:card.dataset.status==='retired',amendment:card.dataset.amendment==='true',
+   configured:card.dataset.prompt==='true',preferred:card.dataset.preferred==='true'};
+  return value in flags?flags[value]:plain();}
+ return plain();}
+function matches(card,excludeId){
+ const tokens=fold(q.value.trim()).split(/\s+/).filter(Boolean);
+ return tilePredicates[activeTile](card)&&
+  tokens.every(token=>searchTokenMatches(card,token))&&
+  filters.every(filter=>filter.id===excludeId||filterMatches(card,filter));}
+function updateFacetCounts(){
+ filters.forEach(filter=>{
+  [...filter.options].forEach(option=>{
+   const n=cards.filter(card=>matches(card,filter.id)&&filterMatches(card,filter,option.value)).length;
+   option.textContent=optionLabel(option)+' ('+n+')';});});}
+function makeChip(label,action,focusTarget){
  const chip=document.createElement('button');
  chip.type='button';chip.className='chip';chip.textContent=label+' \u00d7';
  chip.setAttribute('aria-label','Remove '+label+' filter');
- chip.addEventListener('click',action);return chip;}
+ chip.addEventListener('click',()=>{action();if(focusTarget)focusTarget.focus();});
+ return chip;}
 function renderChips(){
  const items=[];
  if(activeTile!=='total'){
   const tile=activeTileButton();
-  items.push(makeChip('Tile: '+tile.dataset.tileLabel,()=>setTileOnly('total')));}
- if(q.value.trim())items.push(makeChip('Search: '+q.value.trim(),()=>{q.value='';reset();}));
+  items.push(makeChip('Tile: '+tile.dataset.tileLabel,
+   ()=>setTileOnly('total'),tiles.find(item=>item.dataset.tileFilter==='total')));}
+ if(q.value.trim())items.push(makeChip('Search: '+q.value.trim(),
+  ()=>{q.value='';reset();},q));
  filters.forEach(filter=>{
   if(filter.value)items.push(makeChip(filter.dataset.label+': '+filterLabel(filter),
-   ()=>{filter.value='';reset();}));});
+   ()=>{filter.value='';reset();},filter));});
  if(items.length){
   const clear=document.createElement('button');
   clear.type='button';clear.className='chip clear-all';clear.textContent='Clear all filters';
   clear.setAttribute('aria-label','Clear all filters');
-  clear.addEventListener('click',clearAll);items.push(clear);}
+  clear.addEventListener('click',()=>clearAll(true));items.push(clear);}
  chips.replaceChildren(...items);}
-function clearAll(){
+function clearAll(focusSearch){
  activeTile='total';q.value='';filters.forEach(f=>{f.value='';});
  tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter==='total')));
- reset();}
+ reset();
+ if(focusSearch)q.focus();}
 function apply(){
  sortCards();
- const tokens=fold(q.value.trim()).split(/\s+/).filter(Boolean);
- const matching=cards.filter(card=>tilePredicates[activeTile](card)&&
-  tokens.every(token=>fold(card.dataset.search||card.textContent).includes(token))&&
-  filters.every(f=>!f.value||card.dataset[f.id]===f.value));
+ const matching=cards.filter(card=>matches(card,''));
  matching.sort(compareCards);
  const size=pageSize.value==='all'?Math.max(1,matching.length):Number(pageSize.value);
  const state=pageState(matching.length,currentPage,size);currentPage=state.page;
@@ -458,7 +532,9 @@ function apply(){
   card.classList.toggle('is-page-hidden',matchingSet.has(card)&&!visible.has(card));});
  const tile=activeTileButton();
  const sortLabel=sortSelect.options[sortSelect.selectedIndex].textContent;
- const prefix=tile.dataset.tileLabel+' ('+tile.dataset.tileCount+'). Sorted by '+sortLabel+'. ';
+ const activePreset=presets.find(button=>presetIsActive(button.dataset.preset));
+ const presetPrefix=activePreset?'Preset: '+activePreset.dataset.presetLabel+' ('+activePreset.dataset.presetCount+'). ':'';
+ const prefix=presetPrefix+tile.dataset.tileLabel+' ('+tile.dataset.tileCount+'). Sorted by '+sortLabel+'. ';
  count.textContent=prefix+(matching.length?
   'Showing '+(state.start+1)+' to '+state.end+' of '+matching.length+' matching skills ('+cards.length+' total)':
   'No skills match the current search and filters ('+cards.length+' total)');
@@ -468,15 +544,71 @@ function apply(){
  breakdowns.forEach(button=>{
   const filter=filters.find(item=>item.id===button.dataset.breakdownField);
   button.setAttribute('aria-pressed',String(Boolean(filter)&&filter.value===button.dataset.breakdownValue));});
+ presets.forEach(button=>button.setAttribute('aria-pressed',String(presetIsActive(button.dataset.preset))));
+ updateFacetCounts();
  renderChips();
  pageLabels.forEach(label=>{label.textContent='Page '+state.page+' of '+state.pages;});
- pageButtons.forEach(button=>{button.disabled=button.dataset.pageAction==='previous'?state.page<=1:state.page>=state.pages;});}
+ pageButtons.forEach(button=>{
+  const action=button.dataset.pageAction;
+  button.disabled=(action==='first'||action==='previous')?state.page<=1:state.page>=state.pages;});}
 function reset(){currentPage=1;apply();}
 function setTileOnly(key){
  activeTile=key;
  tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===key)));
  reset();}
 function setTile(key){q.value='';filters.forEach(f=>{f.value='';});setTileOnly(key);}
+function dialogIsOpen(){return Boolean(dialog&&(dialog.open||dialog.hasAttribute&&dialog.hasAttribute('open')));}
+function closeDetails(returnFocus){
+ if(!dialogIsOpen())return;
+ if(typeof dialog.close==='function'&&dialog.open)dialog.close();
+ else{dialog.removeAttribute('open');dialog.open=false;dialog.hidden=true;}
+ if(returnFocus!==false&&lastDetailOpener)lastDetailOpener.focus();}
+function openDetails(card,opener){
+ lastDetailOpener=opener;currentDetailName=card.dataset.name;detailCopyStatus.textContent='';
+ const evidenceLabels={proven_last_used:'Proven last used',
+  configured_in_prompt:'Configured in prompt (not proof of use)',unknown:'Use unknown'};
+ detailFields.title.textContent=card.dataset.title;
+ detailFields.name.textContent=card.dataset.name;
+ detailFields.description.textContent=card.dataset.description;
+ detailFields.source.textContent=card.dataset.source;
+ detailFields.status.textContent=card.dataset.status==='retired'?'Retired':'Installed';
+ detailFields.category.textContent=card.dataset.category;
+ detailFields.evidence.textContent=evidenceLabels[card.dataset.evidence]||card.dataset.evidence;
+ detailFields.prompt.textContent=card.dataset.prompt==='true'?'Yes':'No';
+ detailFields.learned.textContent=card.dataset.learned==='true'?'Yes':'No';
+ detailFields.custom.textContent=card.dataset.custom==='true'?'Yes':'No';
+ detailFields.preferred.textContent=card.dataset.preferred==='unknown'?
+  'Not recorded in supplied data':(card.dataset.preferred==='true'?'Yes':'No');
+ detailFields['last-used'].textContent=card.dataset.lastUsed||'No proven timestamp';
+ detailFields['relative-age'].textContent=card.dataset.relativeAge||'No proven timestamp';
+ if(card.dataset.amends&&card.dataset.amendsTargetExists==='true'){
+  detailFields.amends.textContent=card.dataset.amends;
+  detailAmendmentJump.hidden=false;
+  detailAmendmentJump.dataset.target=card.dataset.amends;
+  detailAmendmentJump.textContent='Jump to '+card.dataset.amends;}
+ else{
+  detailFields.amends.textContent=card.dataset.amends?
+   card.dataset.amends+' (target not in inventory)':'None';
+  detailAmendmentJump.hidden=true;
+  detailAmendmentJump.dataset.target='';}
+ dialog.hidden=false;
+ if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
+ else{dialog.setAttribute('open','');dialog.open=true;}
+ detailClose.focus();}
+function jumpToSkill(name){
+ const target=cards.find(card=>card.dataset.name===name);
+ if(!target)return;
+ closeDetails(false);
+ activeTile='total';q.value='';filters.forEach(f=>{f.value='';});
+ tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter==='total')));
+ const ordered=[...cards].sort(compareCards);
+ const size=pageSize.value==='all'?Math.max(1,ordered.length):Number(pageSize.value);
+ currentPage=Math.floor(ordered.indexOf(target)/size)+1;
+ apply();
+ cards.forEach(card=>card.classList.toggle('is-highlight',card===target));
+ if(highlightTimer)clearTimeout(highlightTimer);
+ highlightTimer=setTimeout(()=>target.classList.toggle('is-highlight',false),2000);
+ target.focus();}
 q.addEventListener('input',reset);filters.forEach(f=>f.addEventListener('change',reset));
 pageSize.addEventListener('change',reset);sortSelect.addEventListener('change',reset);
 tiles.forEach(tile=>tile.addEventListener('click',()=>{
@@ -487,24 +619,56 @@ breakdowns.forEach(button=>button.addEventListener('click',()=>{
  activeTile='total';
  tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter==='total')));
  reset();}));
+presets.forEach(button=>button.addEventListener('click',()=>{
+ const preset=presetStates[button.dataset.preset];if(!preset)return;
+ q.value='';filters.forEach(f=>{f.value=preset.filters[f.id]||'';});
+ activeTile=preset.tile;
+ tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===activeTile)));
+ reset();}));
 viewButtons.forEach(button=>button.addEventListener('click',()=>{
  activeView=button.dataset.view;
  grid.classList.toggle('list-view',activeView==='list');
  viewButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.view===activeView)));}));
+detailButtons.forEach(button=>button.addEventListener('click',()=>{
+ const card=cards.find(item=>item.dataset.name===button.dataset.name);
+ if(card)openDetails(card,button);}));
+amendmentButtons.forEach(button=>button.addEventListener('click',()=>{
+ if(button.dataset.target)jumpToSkill(button.dataset.target);}));
+detailCopyName.addEventListener('click',async()=>{
+ try{
+  if(!navigator.clipboard||typeof navigator.clipboard.writeText!=='function')throw new Error('unavailable');
+  await navigator.clipboard.writeText(currentDetailName);
+  detailCopyStatus.textContent='Copied skill name: '+currentDetailName;}
+ catch(error){detailCopyStatus.textContent='Copy failed. Skill name: '+currentDetailName;}});
+detailClose.addEventListener('click',()=>closeDetails(true));
+detailAmendmentJump.addEventListener('click',()=>{
+ if(detailAmendmentJump.dataset.target)jumpToSkill(detailAmendmentJump.dataset.target);});
+if(dialog.addEventListener)dialog.addEventListener('close',()=>{
+ if(lastDetailOpener&&document.activeElement!==lastDetailOpener)lastDetailOpener.focus();});
 clearTile.addEventListener('click',()=>{setTile('total');
  tiles.find(tile=>tile.dataset.tileFilter==='total').focus();});
-emptyClear.addEventListener('click',clearAll);
+emptyClear.addEventListener('click',()=>clearAll(true));
 pageButtons.forEach(button=>button.addEventListener('click',()=>{
- currentPage+=button.dataset.pageAction==='previous'?-1:1;apply();}));
+ const action=button.dataset.pageAction;
+ if(action==='first')currentPage=1;
+ else if(action==='last')currentPage=Number.MAX_SAFE_INTEGER;
+ else currentPage+=action==='previous'?-1:1;
+ apply();}));
 document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&dialogIsOpen()){
+  event.preventDefault();closeDetails(true);return;}
+ if(event.ctrlKey||event.metaKey||event.altKey)return;
  const target=event.target||document.activeElement;
  const tag=target&&target.tagName?target.tagName.toLowerCase():'';
  const typing=tag==='input'||tag==='select'||tag==='textarea'||Boolean(target&&target.isContentEditable);
  if(event.key==='/'&&!typing){event.preventDefault();q.focus();}
+ else if((event.key==='n'||event.key==='N')&&!typing){currentPage+=1;apply();}
+ else if((event.key==='p'||event.key==='P')&&!typing){currentPage-=1;apply();}
  else if(event.key==='Escape'){
   if(q.value){q.value='';reset();}
-  else if(activeTile!=='total'||filters.some(f=>f.value))clearAll();}});
+  else if(activeTile!=='total'||filters.some(f=>f.value))clearAll(false);}});
 apply();
+
 
 """
 
@@ -514,11 +678,46 @@ def _csp_hash(text: str) -> str:
     return "'sha256-" + base64.b64encode(digest).decode() + "'"
 
 
-def _options(values: Iterable[str]) -> str:
-    return '<option value="">All</option>' + "".join(
-        f'<option value="{html.escape(v, quote=True)}">{html.escape(v)}</option>'
+def _options(values: Iterable[str], labels: dict[str, str] | None = None,
+             all_label: str = "All") -> str:
+    labels = labels or {}
+    def option(value: str, label: str) -> str:
+        return (f'<option value="{html.escape(value, quote=True)}" '
+                f'data-label="{html.escape(label, quote=True)}">'
+                f'{html.escape(label)}</option>')
+    return option("", all_label) + "".join(
+        option(v, labels.get(v, v))
         for v in sorted(set(values), key=str.lower)
     )
+
+
+def _fixed_options(options: list[tuple[str, str]]) -> str:
+    return "".join(
+        f'<option value="{html.escape(value, quote=True)}" '
+        f'data-label="{html.escape(label, quote=True)}">{html.escape(label)}</option>'
+        for value, label in options
+    )
+
+
+def _recency_bucket(generated_utc: str, last_used_utc: str | None) -> str:
+    """Bucket timestamp age at snapshot time. This is not activity data."""
+    if not last_used_utc:
+        return "none"
+    try:
+        generated = dt.datetime.fromisoformat(generated_utc.replace("Z", "+00:00"))
+        used = dt.datetime.fromisoformat(last_used_utc.replace("Z", "+00:00"))
+    except ValueError:
+        return "none"
+    seconds = (generated - used).total_seconds()
+    if seconds < 0:
+        return "future"
+    if seconds <= 30 * 86400:
+        return "within_30"
+    if seconds <= 90 * 86400:
+        return "days_31_90"
+    if seconds <= 180 * 86400:
+        return "days_91_180"
+    return "over_180"
 
 
 def _relative_age(generated_utc: str, last_used_utc: str | None) -> str:
@@ -548,6 +747,9 @@ def _relative_age(generated_utc: str, last_used_utc: str | None) -> str:
 
 def render_html(data: dict[str, Any]) -> str:
     skills, totals = data["skills"], data["totals"]
+    skill_names = {s["name"] for s in skills}
+    preferred_known = bool(totals.get("preferred_known")) or any(
+        s["preferred"] is not None for s in skills)
     e = lambda v: html.escape(str(v), quote=True)  # noqa: E731 - local escaper
     stats = [
         ("total", "Total skills", totals["skills"]),
@@ -589,6 +791,26 @@ def render_html(data: dict[str, Any]) -> str:
         ) + "</section>"
         for field, title, values in breakdown_groups
     )
+    preset_specs = [
+        ("custom_learned", "Custom and Learned",
+         lambda s: s["custom"] and s["learned"]),
+        ("retired_configured", "Retired and Configured in prompt",
+         lambda s: s["status"] == "retired" and s["include_in_prompt"]),
+        ("installed_unknown", "Installed and Use unknown",
+         lambda s: s["status"] == "installed" and s["use_evidence"] == "unknown"),
+        ("learned_unknown", "Learned and Use unknown",
+         lambda s: s["learned"] and s["use_evidence"] == "unknown"),
+        ("amendment_target_missing", "Amendment target missing",
+         lambda s: bool(s["amends"]) and s["amends"] not in skill_names),
+    ]
+    preset_html = "".join(
+        f'<button type="button" class="preset-button" data-preset="{e(key)}" '
+        f'data-preset-label="{e(label)}" data-preset-count="{e(n)}" '
+        f'aria-pressed="false" aria-label="Show preset {e(label)}, {e(n)} skills">'
+        f'<strong>{e(n)}</strong><span class="preset-name">{e(label)}</span></button>'
+        for key, label, predicate in preset_specs
+        for n in [sum(1 for s in skills if predicate(s))]
+    )
     cards = []
     for s in skills:
         tags = [s["source"], s["status"], s["category"], EVIDENCE_LABELS[s["use_evidence"]]]
@@ -597,13 +819,23 @@ def render_html(data: dict[str, Any]) -> str:
         if s["preferred"] is True:
             tags.append("preferred")
         details = []
+        age = _relative_age(data["generated_utc"], s["last_used_utc"])
         if s["last_used_utc"]:
-            age = _relative_age(data["generated_utc"], s["last_used_utc"])
             details.append(f"Last used (UTC): {s['last_used_utc']} ({age})")
-        if s["amends"]:
+        if s["amends"] and s["amends"] not in skill_names:
+            details.append(f"Amends: {s['amends']} (target not in inventory)")
+        elif s["amends"]:
             details.append(f"Amends: {s['amends']}")
         if s["preferred"] is None:
             details.append("Preferred: not recorded in supplied data")
+        preferred_state = "unknown" if s["preferred"] is None else str(s["preferred"]).lower()
+        amendment_action = ""
+        if s["amends"] and s["amends"] in skill_names:
+            amendment_action = (
+                f'<button type="button" class="amendment-jump" '
+                f'data-target="{e(s["amends"])}" '
+                f'aria-label="Jump to amendment target {e(s["amends"])}">'
+                f'Jump to {e(s["amends"])}</button>')
         search_text = " ".join([
             s["title"], s["name"], s["description"], s["category"], s["source"],
             s["status"], EVIDENCE_LABELS[s["use_evidence"]],
@@ -612,26 +844,38 @@ def render_html(data: dict[str, Any]) -> str:
         ])
         status_text = "Retired" if s["status"] == "retired" else "Installed"
         cards.append(
-            f'<article class="card" data-name="{e(s["name"])}" data-title="{e(s["title"])}" '
+            f'<article class="card" tabindex="-1" data-name="{e(s["name"])}" data-title="{e(s["title"])}" '
+            f'data-description="{e(s["description"])}" '
             f'data-source="{e(s["source"])}" data-status="{e(s["status"])}" '
             f'data-evidence="{e(s["use_evidence"])}" data-category="{e(s["category"])}" '
-            f'data-last-used="{e(s["last_used_utc"] or "")}" data-search="{e(search_text)}" '
+            f'data-last-used="{e(s["last_used_utc"] or "")}" data-relative-age="{e(age)}" '
+            f'data-recency="{e(_recency_bucket(data["generated_utc"], s["last_used_utc"]))}" '
+            f'data-search="{e(search_text)}" data-prompt="{str(s["include_in_prompt"]).lower()}" '
+            f'data-preferred="{e(preferred_state)}" data-amends="{e(s["amends"] or "")}" '
+            f'data-amends-target-exists="{str(bool(s["amends"] and s["amends"] in skill_names)).lower()}" '
             f'data-custom="{str(s["custom"]).lower()}" data-learned="{str(s["learned"]).lower()}" '
             f'data-amendment="{str(bool(s["amends"])).lower()}">'
             f'<div class="card-head"><h3>{e(s["title"])}</h3>'
             f'<span class="status-badge status-{e(s["status"])}">{e(status_text)}</span></div>'
             f'<code>{e(s["name"])}</code><p>{e(s["description"])}</p>'
             f'<div class="tags">{"".join(f"<span class=tag>{e(t)}</span>" for t in tags)}</div>'
-            f'<p class="muted">{e(" · ".join(details))}</p></article>'
+            f'<p class="muted">{e(" · ".join(details))}</p>'
+            f'<div class="card-actions"><button type="button" class="details-button" '
+            f'data-name="{e(s["name"])}" aria-label="Details for {e(s["title"])}">Details</button>'
+            f'{amendment_action}</div></article>'
         )
     def pagination(position: str) -> str:
         return (
             f'<nav class="pagination" aria-label="Skill list pages, {position}">'
+            f'<button type="button" data-page-action="first" '
+            f'aria-label="First page of skills, {position}">First</button>'
             f'<button type="button" data-page-action="previous" '
             f'aria-label="Previous page of skills, {position}">Previous</button>'
             '<span class="page-label"></span>'
             f'<button type="button" data-page-action="next" '
-            f'aria-label="Next page of skills, {position}">Next</button></nav>'
+            f'aria-label="Next page of skills, {position}">Next</button>'
+            f'<button type="button" data-page-action="last" '
+            f'aria-label="Last page of skills, {position}">Last</button></nav>'
         )
     errors = ""
     if data["errors"]:
@@ -649,6 +893,23 @@ def render_html(data: dict[str, Any]) -> str:
             f'{e(len(data["errors"]))} collection warning'
             f'{"s" if len(data["errors"]) != 1 else ""}</a></p>'
         )
+    flag_options = [
+        ("", "All flags"), ("learned", "Learned"), ("custom", "Custom"),
+        ("retired", "Retired"), ("amendments", "Amendments"),
+        ("amendment_target_missing", "Amendment target missing"),
+        ("configured_in_prompt", "Configured in prompt"),
+    ]
+    if preferred_known:
+        flag_options.append(("preferred", "Preferred"))
+    recency_options = [
+        ("", "All timestamp ages"),
+        ("within_30", "Within 30 days of snapshot"),
+        ("days_31_90", "31 to 90 days before snapshot"),
+        ("days_91_180", "91 to 180 days before snapshot"),
+        ("over_180", "More than 180 days before snapshot"),
+        ("none", "No proven timestamp"),
+        ("future", "Timestamp after snapshot"),
+    ]
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -660,20 +921,23 @@ def render_html(data: dict[str, Any]) -> str:
 <strong>Snapshot generated {e(data['generated_utc'])}</strong>
 <p class="muted">Built from local skill metadata. This page makes no network calls. Relative last used ages use this snapshot time.</p>
 {warning_html}</section>
-<p class="muted">Select a total to list only those skills. Select it again, select Total skills, or use Clear to show all skills. Press slash to focus search. Press Escape to clear search or refinements.</p>
+<p class="muted">Select a total to list only those skills. Select it again, select Total skills, or use Clear to show all skills. Press slash to focus search. Press N or P for next or previous page. Press Escape to clear search or refinements.</p>
 <section class="stats" aria-label="Totals">{stat_html}</section>
-<h2>Breakdowns</h2><p class="muted">Select a breakdown count to list exactly those skills.</p>
+<h2>Breakdowns</h2><p class="muted">Breakdown counts are global snapshot counts. Select a breakdown count to list exactly those skills.</p>
 <div class="breakdowns">{breakdown_html}</div>
+<h2>Insight presets</h2><p class="muted">Each preset lists exactly the skills matching its label.</p><div class="presets">{preset_html}</div>
 <details><summary>How use is labelled</summary><ul>{''.join(f'<li>{e(x)}</li>' for x in data['evidence_notes'])}</ul></details>
 <h2 id="skills" tabindex="-1">Skills</h2><div class="controls">
 <label>Search<input id="q" type="search" autocomplete="off" aria-describedby="search-hint"></label>
-<label>Source<select id="source" data-label="Source">{_options(s['source'] for s in skills)}</select></label>
-<label>Status<select id="status" data-label="Status">{_options(s['status'] for s in skills)}</select></label>
-<label>Evidence<select id="evidence" data-label="Evidence">{_options(s['use_evidence'] for s in skills)}</select></label>
+<label>Source<select id="source" data-label="Source">{_options((s['source'] for s in skills), {v: v[:1].upper() + v[1:] for v in {s['source'] for s in skills}})}</select></label>
+<label>Status<select id="status" data-label="Status">{_options((s['status'] for s in skills), {'installed': 'Installed', 'retired': 'Retired'})}</select></label>
+<label>Evidence<select id="evidence" data-label="Evidence">{_options((s['use_evidence'] for s in skills), EVIDENCE_LABELS)}</select></label>
 <label>Category<select id="category" data-label="Category">{_options(s['category'] for s in skills)}</select></label>
+<label>Flag<select id="flag" data-label="Flag">{_fixed_options(flag_options)}</select></label>
+<label>Timestamp age<select id="recency" data-label="Timestamp age">{_fixed_options(recency_options)}</select></label>
 <label>Sort by<select id="sort"><option value="title" selected>Title</option><option value="name">Skill name</option><option value="category">Category</option><option value="source">Source</option><option value="evidence">Evidence</option><option value="last_newest">Last used, newest first</option><option value="last_oldest">Last used, oldest first</option></select></label>
 <label>Skills per page<select id="page-size"><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option><option value="all">All</option></select></label></div>
-<p id="search-hint" class="muted">Search matches every word. Accents are optional. Press slash to focus search.</p>
+<p id="search-hint" class="muted">Search matches every word. Accents are optional. Qualifiers include category:travel, source:custom, status:retired, evidence:proven, evidence:configured, evidence:unknown, name:notes, amends:base, is:learned, is:custom, is:retired, is:amendment, is:configured, and is:preferred. Press slash to focus search. Timestamp age uses the snapshot time and is not activity or frequency.</p>
 <div id="active-chips" class="chips" aria-label="Active filters"></div>
 <div class="view-toggle" role="group" aria-label="Skill list view"><span>View:</span>
 <button type="button" class="view-button" data-view="cards" aria-pressed="true">Cards</button>
@@ -681,6 +945,22 @@ def render_html(data: dict[str, Any]) -> str:
 <p id="shown" role="status" aria-live="polite"></p><button id="clear-tile" class="clear-tile" type="button" hidden>Clear tile filter</button>{pagination('top')}
 <section id="skill-list" class="grid" aria-label="Skill list">{''.join(cards)}</section>
 <div id="empty-state" class="empty-state" hidden><p>No skills match.</p><button id="empty-clear" type="button">Clear all filters</button></div>
+<dialog id="detail-dialog" aria-labelledby="detail-title" hidden>
+<h2 id="detail-title"></h2><dl>
+<dt>Skill name</dt><dd id="detail-name"></dd>
+<dt>Description</dt><dd id="detail-description"></dd>
+<dt>Source</dt><dd id="detail-source"></dd>
+<dt>Status</dt><dd id="detail-status"></dd>
+<dt>Category</dt><dd id="detail-category"></dd>
+<dt>Evidence</dt><dd id="detail-evidence"></dd>
+<dt>Configured in prompt</dt><dd id="detail-prompt"></dd>
+<dt>Learned</dt><dd id="detail-learned"></dd>
+<dt>Custom</dt><dd id="detail-custom"></dd>
+<dt>Preferred</dt><dd id="detail-preferred"></dd>
+<dt>Amends</dt><dd id="detail-amends"></dd>
+<dt>Last used (UTC)</dt><dd id="detail-last-used"></dd>
+<dt>Age at snapshot</dt><dd id="detail-relative-age"></dd></dl>
+<p><button type="button" class="copy-name" id="detail-copy-name">Copy skill name</button> <button type="button" class="amendment-jump" id="detail-amendment-jump" hidden></button> <button type="button" class="dialog-close" id="detail-close">Close</button></p><p id="detail-copy-status" role="status" aria-live="polite"></p></dialog>
 {pagination('bottom')}{errors}
 </main><script>{JS}</script></body></html>
 """
