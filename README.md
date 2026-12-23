@@ -15,9 +15,9 @@ anything, then run its tests. If it is safe, use it read only with my own
 canonical skill metadata and proven use evidence. Invent no usage counts or
 dates, and label configuration and unknowns plainly. Create a dedicated
 dashboard space with search, filters, pagination, clickable total tiles, sorting,
-breakdowns, active filter chips, cards or compact list view,
+breakdowns, active filter chips, sticky results toolbar, Cards Compact Minimal Table density, System Light Dark theme in page memory, section jump links, search help dialog,
 flag and timestamp age filters, dynamic facet counts,
-detail dialog, amendment target jump, insight presets, structured search qualifiers, copy skill name, keyboard shortcuts and print support. Run CodeQL on every code change. Keep my personal
+detail dialog with same category list, amendment target jump, insight presets, data quality panel, overlap matrix, compare two skills, Group by None Category Source Evidence Status, structured search qualifiers, copy skill name, command menu, Fields disclosure, keyboard shortcuts and print support. Run CodeQL on every code change. Keep my personal
 inventory private and unpublished. The dashboard must use no credentials and
 make no network calls. Ask me before any external write or publication.
 ```
@@ -28,6 +28,7 @@ make no network calls. Ask me before any external write or publication.
 - System and custom skills, learned skills, retired skills and amendments
 - Clickable total tiles for total skills, proven last used, configured
   with use unproven, use unknown, custom, learned, retired and amendments.
+  Tile counts overlap and must not be added together.
   Selecting a tile clears search and dropdown filters, preserves page size,
   returns to page one and lists exactly that tile count. Selecting the same
   tile again, selecting Total skills or using Clear shows all skills. Search
@@ -44,6 +45,20 @@ make no network calls. Ask me before any external write or publication.
   Configured in prompt, Installed and Use unknown, Learned and Use unknown,
   and Amendment target missing. Selecting one lists exactly that set.
   Pressed state follows the current tile, search and dropdown state.
+- A data quality panel with exact counts from supplied data only:
+  collection warnings, missing amendment targets, preferred recorded or not
+  recorded, timestamps after the snapshot, use unknown, and retired skills
+  configured in prompt. Filterable counts list exactly those skills. Plain
+  counts say no skill filter.
+- An overlap matrix with exact intersections for evidence by source,
+  evidence by status, Custom and Learned, Retired and Learned, and Custom
+  and Retired. Selecting a count lists exactly that intersection. Overlaps
+  are not additive and must not be added together.
+- Compare two skills from card Compare buttons. Selection holds at most two
+  skills in page memory only, survives pagination and filters, and stays
+  named in a sticky tray even when a selected card is hidden. The compare
+  dialog shows fields side by side with no score, duplicate claim or
+  recommendation. Clear compare is in the tray and command menu.
 - Structured search qualifiers can be combined with plain words:
   `category:travel`, `source:custom`, `status:retired`,
   `evidence:proven`, `evidence:configured`, `evidence:unknown`,
@@ -53,12 +68,28 @@ make no network calls. Ask me before any external write or publication.
   text search. Preferred matches only when supplied data marks it true.
 - Sort by title, skill name, category, source, evidence, or last used newest
   or oldest. Skills without a proven date stay last in both date orders.
+- Group by None, Category, Source, Evidence or Status from the segmented
+  toolbar control or command menu. The choice stays only in page memory.
+  Grouping applies to every matching skill before pagination. Groups use
+  matching count descending, then label, except Evidence always uses Proven
+  last used, Configured in prompt, then Use unknown. The current sort applies
+  inside each group. Headings show the group name and total matching count.
+  A group split by a page repeats its heading with continued wording on the
+  next page. Print shows each group heading once with every matching skill.
+  Empty results show no group headings. Grouping preserves tiles, presets,
+  filters, chips, facet counts, compare selection, density and Fields, and
+  exact skill jump calculates its page from grouped order.
 - Clickable category, source, status and evidence breakdowns with exact
-  global snapshot counts and meters. Selecting one lists exactly that count.
+  global snapshot counts first, one decimal percents of total skills, and
+  meters. Selecting one lists exactly that count.
 - A Details dialog for every skill, using only already collected metadata.
   It shows evidence, prompt configuration, learned and custom flags,
   preferred state, amendment target, exact last used time and age at
-  snapshot. Preferred unknown stays plain when no list was supplied.
+  snapshot. It also lists every other skill in the same category with an
+  exact count in a scrollable button list. Category match only, with no
+  similarity claim. Selecting one jumps to that exact skill and preserves
+  group, density, theme, sort and page size. Preferred unknown stays plain
+  when no list was supplied.
   Copy skill name copies only the skill name through the clipboard.
   Copied names can reveal personal inventory, so share them with care.
 - Amendment target jump when the target is in the inventory. It clears
@@ -67,20 +98,53 @@ make no network calls. Ask me before any external write or publication.
   labelled and have no dead button.
 - Removable active filter chips and Clear all. Clear all preserves page
   size, sort and view.
-- Cards or Compact list view for the current page, kept only in page memory.
-- Prominent snapshot generation time, warning count near the top, and a
-  compact evidence explanation. Relative last used age is measured against
-  the snapshot generation time, beside the exact UTC timestamp.
-- Keyboard support: press slash outside a form field to focus search, N or
-  P for next or previous page, and Escape to close the detail dialog first
-  or clear search or refinements. Modifier shortcuts are ignored.
+- A sticky compact results toolbar above the skills mirrors the matching
+  status and holds section jump links for Overview, Breakdowns, Presets and
+  Skills, a Command menu button, a Fields disclosure, segmented Cards,
+  Compact, Minimal and Table density, segmented Group by, segmented System, Light and Dark theme, and
+  Search help. The command menu opens with Control K or Command K, including
+  from search, filters actions by text, shows the exact matching action count,
+  caps the visible list at 12 with a more count, and runs the first visible
+  action on Enter. Actions jump to an exact skill, apply tile and insight
+  presets, clear filters, open or clear compare, set density, group or theme, open shortcuts, or go to a
+  section. It keeps no recent actions and uses no storage or URL state.
+  Fields checkboxes show or hide Description, Tags and Last used. Details
+  always stays visible. Density, group, theme and field choices stay only in page
+  memory. Minimal keeps title, skill name, evidence, status and Details while
+  hiding description and most tags. Table aligns the same skills under Skill,
+  Category, Source, Evidence, Last used and Actions headers. On narrow screens
+  each row stacks with those labels and no sideways overflow. Table keeps the
+  exact matching set, sort, grouping, pagination, filters, compare selection,
+  Details, theme, Fields choices and command actions. Fields can hide the
+  description in the Skill cell, tags in the Category, Source and Evidence
+  cells, or the Last used cell content. Print restores every matching skill
+  with full fields. Changing density, theme or Fields keeps the same set,
+  page, sort and filters. Changing group keeps the same set, sort and filters
+  and returns to page one.
+- Empty results name the active tile, preset, search or filters causing the
+  empty set. Clear search appears when search is active, beside Clear all.
+- Prominent snapshot generation time in UTC, local time beside it, age at
+  page open, warning count near the top, and a compact evidence
+  explanation. The snapshot is static, may be stale, and does not refresh
+  itself. Relative last used age is measured against the snapshot
+  generation time, beside the exact UTC timestamp.
+- Keyboard support: press Control K or Command K to open the command menu,
+  slash outside a form field to focus search, question mark to open search
+  help, N or P for next or previous page, and Escape to close an open dialog
+  first or clear search or refinements. Dialogs return focus to their opener.
+  Other modifier shortcuts are ignored.
 - Print output includes every matching skill, not only the current page,
-  while hiding controls and keeping evidence and snapshot date.
+  hides the toolbar, controls, data quality panel, overlap matrix, compare
+  tray and dialogs, restores full card fields even in Minimal or Table
+  density or with Fields choices hidden, shows each active group heading
+  once, and keeps evidence and snapshot date.
 - Accessible pagination with first, previous, next and last controls, page and result
   counts, and 12, 24, 48 or all skills per page. Search, filter and page
   size changes return to the first page, and page numbers are clamped to
   the matching results.
-- A responsive, keyboard accessible page that works on desktop and mobile
+- A responsive, keyboard accessible page that works on desktop and mobile.
+  Long unbroken titles, descriptions and categories wrap in cards, table
+  cells, group headings, breakdowns, filter chips and related skill lists.
 - Machine readable JSON beside the HTML page
 
 Use labels are deliberately narrow:
@@ -208,7 +272,12 @@ python3 -m unittest discover -s tests -v
 python3 -m compileall -q muse_skills_dashboard.py tests
 ```
 
-Tests cover sorting, token and accent tolerant search, structured search qualifiers, insight presets, copy skill name success and failure, breakdown counts,
+Tests cover a Storybook style state matrix with 500 synthetic skills, exact
+totals, tiles, breakdowns, presets, data quality, overlap intersections,
+dynamic facets, grouping, Table density, pagination and search, plus long
+unbroken title, description and category text, warning and zero states, dark
+theme tokens, forced colors, reduced motion and mobile layout hooks. They
+also cover same category related count, jump and long category scroll list, snapshot local time and age at page open, breakdown percent rounding, grouping with split page and print headings, sorting, token and accent tolerant search, structured search qualifiers, insight presets, data quality counts, overlap intersections, compare two skills, copy skill name success and failure, breakdown counts,
 flag and timestamp age intersections, dynamic facet counts, detail dialog,
 amendment target jump, active filter chips, view toggle, keyboard shortcuts,
 print matching markers,

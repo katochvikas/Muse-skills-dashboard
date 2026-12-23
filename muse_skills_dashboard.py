@@ -341,31 +341,41 @@ def build_inventory(
 
 
 CSS = r"""
-:root{color-scheme:light dark;--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#52606d;--line:#ccd4dc;--accent:#075985;--warn:#92400e}
-@media(prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--muted:#c3ccd6;--line:#4b5563;--accent:#7dd3fc;--warn:#fbbf24}}
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#52606d;--line:#ccd4dc;--accent:#075985;--warn:#92400e;--focus:var(--accent);--selected:var(--accent);--selected-bg:#e0f2fe;--toolbar-bg:var(--card)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111827;--card:#1f2937;--text:#f3f4f6;--muted:#c3ccd6;--line:#4b5563;--accent:#7dd3fc;--warn:#fbbf24;--selected-bg:#164e63}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{color-scheme:dark;--bg:#111827;--card:#1f2937;--text:#f3f4f6;--muted:#c3ccd6;--line:#4b5563;--accent:#7dd3fc;--warn:#fbbf24;--selected-bg:#164e63}}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:1180px;margin:auto;padding:28px 18px 48px}h1{font-size:2rem;margin:0 0 6px}h2{margin-top:30px}
 .skip-link{position:absolute;left:12px;top:-60px;background:var(--card);color:var(--accent);padding:12px;z-index:2}.skip-link:focus{top:12px}
 .muted{color:var(--muted)}.snapshot{border:2px solid var(--accent);border-radius:14px;padding:14px 16px;background:var(--card);margin:16px 0}.snapshot strong{font-size:1.05rem}.warning-link{color:var(--warn);font-weight:750}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat{width:100%;min-height:96px;border-width:2px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.stat strong{display:block;font-size:1.8rem}.stat:hover{border-color:var(--accent)}.stat[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.stat[aria-pressed="true"]::after{content:"\2713 Selected";display:block;margin-top:6px;font-weight:700;color:var(--accent)}
-button,input,select{min-height:44px}.clear-tile,.chip,.view-button,.breakdown-button,.details-button,.amendment-jump,.dialog-close,.preset-button,.copy-name{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
-.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.preset-button{text-align:left}.preset-button strong{display:block;font-size:1.25rem}.preset-button[aria-pressed="true"]{border:2px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}.preset-button[aria-pressed="true"] .preset-name::after{content:" \2713 Selected";color:var(--accent)}
-.breakdowns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.breakdown{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.breakdown h3{margin-top:0}.breakdown-button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:left;margin:8px 0}.breakdown-button meter{grid-column:1/-1;width:100%;height:12px}.breakdown-button[aria-pressed="true"]{border:2px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}.breakdown-button[aria-pressed="true"] .breakdown-name::after{content:" \2713 Selected";color:var(--accent)}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.stat{width:100%;min-height:96px;border-width:2px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.stat strong{display:block;font-size:1.8rem}.stat:hover{border-color:var(--accent)}.stat[aria-pressed="true"]{border-color:var(--selected);box-shadow:inset 0 0 0 2px var(--selected);background:var(--selected-bg)}.stat[aria-pressed="true"]::after{content:"\2713 Selected";display:block;margin-top:6px;font-weight:700;color:var(--accent)}
+button,input,select{min-height:44px}.clear-tile,.chip,.view-button,.theme-button,.group-button,.toolbar-button,.command-action,.breakdown-button,.details-button,.amendment-jump,.dialog-close,.preset-button,.copy-name,.quality-button,.overlap-button,.compare-button,.compare-tray button,.related-button{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.quality-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.quality-item,.quality-button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.quality-item strong,.quality-button strong{display:block;font-size:1.35rem}.quality-button[aria-pressed="true"],.overlap-button[aria-pressed="true"],.compare-button[aria-pressed="true"]{border:2px solid var(--selected);box-shadow:inset 0 0 0 1px var(--selected);background:var(--selected-bg);font-weight:700}.quality-button[aria-pressed="true"] .quality-name::after,.compare-button[aria-pressed="true"]::after{content:" \2713 Selected";color:var(--accent)}
+.overlap-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.overlap-wrap h3{margin-top:0}.overlap-table{border-collapse:collapse;min-width:520px;width:100%}.overlap-table th,.overlap-table td{border:1px solid var(--line);padding:8px;text-align:left}.overlap-button{min-width:64px;text-align:center}
+.compare-tray{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:16px 0;padding:12px;border:2px solid var(--accent);border-radius:14px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.16)}.compare-tray p{margin:0;flex:1 1 260px}.compare-tray button:disabled{opacity:.45;cursor:not-allowed}.compare-dialog{width:min(860px,calc(100vw - 24px))}.compare-table{border-collapse:collapse;width:100%}.compare-table th,.compare-table td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}@media(max-width:600px){.compare-table,.compare-table thead,.compare-table tbody,.compare-table tr,.compare-table th,.compare-table td{display:block}.compare-table tr{display:grid;grid-template-columns:1fr 1fr}.compare-table tr th:first-child{grid-column:1/-1;background:var(--selected-bg)}}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.preset-button{text-align:left}.preset-button strong{display:block;font-size:1.25rem}.preset-button[aria-pressed="true"]{border:2px solid var(--selected);box-shadow:inset 0 0 0 1px var(--selected);background:var(--selected-bg);font-weight:700}.preset-button[aria-pressed="true"] .preset-name::after{content:" \2713 Selected";color:var(--accent)}
+.breakdowns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.breakdown{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.breakdown h3{margin-top:0}.breakdown-button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;text-align:left;margin:8px 0}.breakdown-button meter{grid-column:1/-1;width:100%;height:12px}.breakdown-button[aria-pressed="true"]{border:2px solid var(--selected);box-shadow:inset 0 0 0 1px var(--selected);background:var(--selected-bg);font-weight:700}.breakdown-button[aria-pressed="true"] .breakdown-name::after{content:" \2713 Selected";color:var(--accent)}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0}.controls label:first-child{grid-column:span 2}label{font-weight:650}
 input,select{width:100%;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.chip{border-radius:999px}.chip.clear-all{font-weight:750;border-color:var(--accent)}
-.view-toggle{display:flex;gap:8px;align-items:center;margin:12px 0}.view-button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:750}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.grid.list-view{grid-template-columns:1fr}.grid.list-view .card{padding:10px 14px}.grid.list-view .card p{margin:4px 0}.grid.list-view .tags{margin:6px 0}
-.card h3{margin:0 0 4px}.card.is-highlight{outline:4px solid var(--accent);outline-offset:2px}.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--text);padding:20px}dialog::backdrop{background:rgba(0,0,0,.55)}dialog dl{display:grid;grid-template-columns:minmax(130px,1fr) 2fr;gap:8px 14px}dialog dt{font-weight:750}dialog dd{margin:0;overflow-wrap:anywhere}@media(max-width:460px){dialog dl{grid-template-columns:1fr}dialog{padding:14px}}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.status-badge{border:2px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:750;white-space:nowrap}.status-retired{border-color:var(--warn);color:var(--warn)}
+.results-toolbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--toolbar-bg);box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.section-links,.segmented{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.section-links a{color:var(--accent);font-weight:700;padding:8px 6px}.toolbar-status{flex:1 1 260px;margin:0;font-variant-numeric:tabular-nums}
+.segmented{border:1px solid var(--line);border-radius:10px;padding:3px}.fields{position:relative}.fields summary{min-height:44px;padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-weight:700}.fields-panel{display:grid;gap:8px;padding:10px 4px}.fields label{display:flex;gap:8px;align-items:center;font-weight:600}.fields input{width:auto;margin:0}.command-list{display:grid;gap:8px;margin:12px 0}.command-action{width:100%;text-align:left}.command-more{font-weight:700}.segmented .view-button,.segmented .theme-button,.segmented .group-button{border-color:transparent;border-radius:7px;padding:7px 11px}.view-button[aria-pressed="true"],.theme-button[aria-pressed="true"],.group-button[aria-pressed="true"]{border:2px solid var(--selected);background:var(--selected-bg);font-weight:750}
+.related-list{display:grid;gap:8px;max-height:264px;overflow:auto;padding:2px}.related-button{width:100%;text-align:left}.stat strong,.preset-button strong,.breakdown-button,.pagination,.page-label,#shown,.toolbar-status,.quality-item strong,.quality-button strong,.overlap-button{font-variant-numeric:tabular-nums}
+section[id],h2[id],.card{scroll-margin-top:110px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.grid.list-view,.grid.minimal-view{grid-template-columns:1fr}.grid.list-view .card{padding:10px 14px}.grid.list-view .card p{margin:4px 0}.grid.list-view .tags{margin:6px 0}
+.grid.hide-description .card-description,.grid.hide-tags .tags,.grid.hide-tags .tag,.grid.hide-last-used .card-last-used,.grid.hide-last-used .table-last-empty{display:none}.table-head{display:none}.table-last-empty{display:none}.table-cell{min-width:0;overflow-wrap:anywhere}.category-cell,.source-cell,.evidence-cell{display:inline-block;margin:0 6px 6px 0}.last-used-cell{display:block}.actions-cell{display:block}.grid.minimal-view{gap:8px}.grid.minimal-view .card{padding:10px 14px}.grid.minimal-view .card-description,.grid.minimal-view .card-details,.grid.minimal-view .tag:not(.tag-evidence),.grid.minimal-view .card .amendment-jump{display:none}.grid.minimal-view .tags{margin:6px 0}.grid.minimal-view .card-actions{margin-top:6px}
+.grid.table-view{grid-template-columns:1fr;gap:0}.grid.table-view>.table-head{display:grid;grid-template-columns:minmax(220px,2fr) minmax(110px,1fr) minmax(90px,.7fr) minmax(150px,1.1fr) minmax(160px,1.1fr) minmax(190px,1.2fr);gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px 12px 0 0;background:var(--selected-bg);font-weight:800}.grid.table-view .card{display:grid;grid-template-columns:minmax(220px,2fr) minmax(110px,1fr) minmax(90px,.7fr) minmax(150px,1.1fr) minmax(160px,1.1fr) minmax(190px,1.2fr);gap:12px;align-items:start;border-radius:0;padding:12px 14px}.grid.table-view .category-cell,.grid.table-view .source-cell,.grid.table-view .evidence-cell{display:block;margin:0}.grid.table-view .table-last-empty{display:block}.grid.table-view.hide-last-used .table-last-empty{display:none}.grid.table-view .card-actions{margin-top:0}.grid.table-view .tags{margin:8px 0 0}.grid.table-view .group-heading{border-radius:0;margin-top:14px}@media(max-width:760px){.grid.table-view>.table-head{display:none}.grid.table-view .card{grid-template-columns:1fr;gap:8px}.grid.table-view .table-cell{display:grid;grid-template-columns:minmax(92px,32%) minmax(0,1fr);gap:10px}.grid.table-view .table-cell::before{content:attr(data-label);font-weight:800;color:var(--muted)}}.group-heading{grid-column:1/-1;margin:18px 0 0;padding:10px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--selected-bg);font-size:1.1rem}.group-heading:first-child{margin-top:0}.group-print-heading{display:none}.card h3{margin:0 0 4px}.card.is-highlight{outline:4px solid var(--accent);outline-offset:2px}.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--text);padding:20px}dialog::backdrop{background:rgba(0,0,0,.55)}dialog dl{display:grid;grid-template-columns:minmax(130px,1fr) 2fr;gap:8px 14px}dialog dt{font-weight:750}dialog dd{margin:0;overflow-wrap:anywhere}@media(max-width:460px){dialog dl{grid-template-columns:1fr}dialog{padding:14px}}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:start}.status-badge{border:2px solid var(--line);border-radius:999px;padding:2px 9px;font-weight:750;white-space:nowrap}.status-retired{border-color:var(--warn);color:var(--warn)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tag{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.85rem}
-code{overflow-wrap:anywhere}.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
+code{overflow-wrap:anywhere}.breakdown-name,.group-heading,.group-print-heading,.chip,.related-button,#detail-related-summary{overflow-wrap:anywhere}.breakdown-button>*{min-width:0}.pagination{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
 .pagination button{padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
-.pagination button:disabled{opacity:.45;cursor:not-allowed}.empty-state{border:2px dashed var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}.empty-state{border:2px dashed var(--line);border-radius:14px;padding:20px;background:var(--card)}.empty-actions{display:flex;flex-wrap:wrap;gap:8px}.help-dialog ul{padding-left:22px}kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg);font:inherit;font-weight:700}
+@media(forced-colors:active){:root{--focus:Highlight;--selected:Highlight;--selected-bg:Canvas}.stat[aria-pressed="true"],.preset-button[aria-pressed="true"],.breakdown-button[aria-pressed="true"],.view-button[aria-pressed="true"],.theme-button[aria-pressed="true"],.group-button[aria-pressed="true"],.quality-button[aria-pressed="true"],.overlap-button[aria-pressed="true"],.compare-button[aria-pressed="true"]{border-color:Highlight;outline:2px solid Highlight}:focus-visible{outline-color:Highlight}.results-toolbar,.card,.stat,.breakdown,.empty-state,.quality-item,.overlap-wrap,.compare-tray,dialog{border-color:ButtonText}}
 [hidden]{display:none!important}@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
 @media(max-width:460px){.controls{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-@media print{body{background:#fff;color:#000}main{max-width:none;padding:0}.skip-link,.controls,.chips,.view-toggle,.pagination,.clear-tile,.stats,.breakdowns,.presets,.no-print,.card-actions,dialog{display:none!important}.card.is-matching{display:block!important;break-inside:avoid;border-color:#555;margin:0 0 10px}.card:not(.is-matching){display:none!important}.grid{display:block}.snapshot{border-color:#555}}
+@media print{body{background:#fff;color:#000}main{max-width:none;padding:0}.skip-link,.controls,.chips,.results-toolbar,.pagination,.clear-tile,.stats,.breakdowns,.presets,.quality-panel,.overlap-wrap,.compare-tray,.no-print,.card-actions,dialog{display:none!important}.card.is-matching{display:block!important;break-inside:avoid;border-color:#555;margin:0 0 10px}.card:not(.is-matching){display:none!important}.grid{display:block}.grid.minimal-view .card-description,.grid.minimal-view .card-details,.grid.hide-description .card-description,.grid.hide-last-used .card-last-used{display:block!important}.group-heading{display:none!important}.group-print-heading{display:block!important;break-after:avoid;border-bottom:2px solid #000;margin:18px 0 10px;padding-bottom:4px;font-size:1.15rem}.grid.hide-tags .tags{display:flex!important}.grid.hide-tags .tag,.grid.minimal-view .tag{display:inline-block!important}.table-head{display:none!important}.grid.table-view .card{display:block!important}.grid.table-view .table-cell{display:block!important}.grid.table-view .table-cell::before{content:none!important}.grid.table-view .category-cell,.grid.table-view .source-cell,.grid.table-view .evidence-cell{display:inline-block!important;margin:0 6px 6px 0!important}.grid.hide-last-used .table-last-empty{display:block!important}.snapshot{border-color:#555}}
 """
 
 JS = r"""
@@ -375,13 +385,38 @@ const cards=[...document.querySelectorAll('.card')],count=document.getElementByI
 const pageSize=document.getElementById('page-size'),sortSelect=document.getElementById('sort');
 const grid=document.getElementById('skill-list'),chips=document.getElementById('active-chips');
 const emptyState=document.getElementById('empty-state'),emptyClear=document.getElementById('empty-clear');
+const emptyMessage=document.getElementById('empty-message'),emptyClearSearch=document.getElementById('empty-clear-search');
+const toolbarStatus=document.getElementById('toolbar-status'),commandOpen=document.getElementById('command-open');
+const commandDialog=document.getElementById('command-dialog'),commandInput=document.getElementById('command-input');
+const commandList=document.getElementById('command-list'),commandCount=document.getElementById('command-count');
+const commandMore=document.getElementById('command-more'),commandClose=document.getElementById('command-close');
+const fieldToggles=[...document.querySelectorAll('[data-field-toggle]')];
+const themeButtons=[...document.querySelectorAll('[data-theme-choice]')];
+const helpButton=document.getElementById('search-help'),helpDialog=document.getElementById('help-dialog');
+const helpClose=document.getElementById('help-close');
 const pageLabels=[...document.querySelectorAll('.page-label')];
 const pageButtons=[...document.querySelectorAll('[data-page-action]')];
 const tiles=[...document.querySelectorAll('[data-tile-filter]')];
 const breakdowns=[...document.querySelectorAll('[data-breakdown-field]')];
 const presets=[...document.querySelectorAll('[data-preset]')];
 const viewButtons=[...document.querySelectorAll('[data-view]')];
+const tableHead=document.getElementById('table-head');
+const tableCells=[...document.querySelectorAll('.table-cell')];
+const groupButtons=[...document.querySelectorAll('[data-group]')];
 const detailButtons=[...document.querySelectorAll('.details-button')];
+const compareButtons=[...document.querySelectorAll('.compare-button')];
+const qualityButtons=[...document.querySelectorAll('[data-quality]')];
+const overlapButtons=[...document.querySelectorAll('[data-overlap]')];
+const compareTray=document.getElementById('compare-tray');
+const compareStatus=document.getElementById('compare-status');
+const compareSelected=document.getElementById('compare-selected');
+const compareOpen=document.getElementById('compare-open');
+const compareClear=document.getElementById('compare-clear');
+const compareDialog=document.getElementById('compare-dialog');
+const compareClose=document.getElementById('compare-close');
+const compareTableBody=document.getElementById('compare-table-body');
+const compareHeadA=document.getElementById('compare-head-a');
+const compareHeadB=document.getElementById('compare-head-b');
 const amendmentButtons=[...document.querySelectorAll('.card .amendment-jump')];
 const clearTile=document.getElementById('clear-tile');
 const dialog=document.getElementById('detail-dialog');
@@ -389,6 +424,11 @@ const detailClose=document.getElementById('detail-close');
 const detailAmendmentJump=document.getElementById('detail-amendment-jump');
 const detailCopyName=document.getElementById('detail-copy-name');
 const detailCopyStatus=document.getElementById('detail-copy-status');
+const detailRelatedSummary=document.getElementById('detail-related-summary');
+const detailRelatedList=document.getElementById('detail-related-list');
+const snapshotSection=document.getElementById('overview');
+const snapshotLocal=document.getElementById('snapshot-local');
+const snapshotAge=document.getElementById('snapshot-age');
 const detailFields={};
 ['title','name','description','source','status','category','evidence','prompt','learned','custom','preferred','amends','last-used','relative-age']
  .forEach(key=>{detailFields[key]=document.getElementById('detail-'+key);});
@@ -420,8 +460,25 @@ function presetIsActive(key){
  const preset=presetStates[key];
  return Boolean(preset)&&activeTile===preset.tile&&!q.value.trim()&&
   filters.every(filter=>filter.value===(preset.filters[filter.id]||''));}
+function stateFromButton(button){
+ const state={tile:button.dataset.stateTile||'total',filters:{}};
+ ['source','status','evidence','category','flag','recency'].forEach(id=>{
+  const value=button.dataset['state'+id[0].toUpperCase()+id.slice(1)];
+  if(value)state.filters[id]=value;});
+ return state;}
+function stateIsActive(button){
+ const state=stateFromButton(button);
+ return activeTile===state.tile&&!q.value.trim()&&
+  filters.every(filter=>filter.value===(state.filters[filter.id]||''));}
+function applyButtonState(button){
+ const state=stateFromButton(button);
+ q.value='';filters.forEach(f=>{f.value=state.filters[f.id]||'';});
+ activeTile=state.tile;
+ tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===activeTile)));
+ reset();}
 const evidenceOrder={proven_last_used:0,configured_in_prompt:1,unknown:2};
-let currentPage=1,activeTile='total',activeView='cards',lastDetailOpener=null,highlightTimer=null,currentDetailName='';
+let currentPage=1,activeTile='total',activeView='cards',activeGroup='none',activeTheme='system',lastDetailOpener=null,lastHelpOpener=null,lastCommandOpener=null,lastCompareOpener=null,highlightTimer=null,currentDetailName='',visibleCommandActions=[];
+let selectedCompare=[];
 function pageState(total,requested,size){
  const pages=Math.max(1,Math.ceil(total/size));
  const page=Math.min(Math.max(1,requested),pages);
@@ -445,6 +502,61 @@ function compareCards(a,b){
  const field={title:'title',name:'name',category:'category',source:'source'}[mode]||'title';
  return compareText(a.dataset[field],b.dataset[field])||byName;}
 function sortCards(){[...cards].sort(compareCards).forEach(card=>grid.appendChild(card));}
+const groupFieldLabels={category:'Category',source:'Source',evidence:'Evidence',status:'Status'};
+function groupValue(card){return activeGroup==='none'?'':card.dataset[activeGroup];}
+function groupLabel(value){
+ if(activeGroup==='evidence')return {proven_last_used:'Proven last used',
+  configured_in_prompt:'Configured in prompt',unknown:'Use unknown'}[value]||value;
+ if(activeGroup==='status')return value==='retired'?'Retired':'Installed';
+ if(activeGroup==='source')return value?value[0].toUpperCase()+value.slice(1):value;
+ return value;}
+function groupedOrder(sortedMatching){
+ if(activeGroup==='none')return {ordered:sortedMatching,groups:[]};
+ const byValue=new Map();
+ sortedMatching.forEach(card=>{
+  const value=groupValue(card);
+  if(!byValue.has(value))byValue.set(value,[]);
+  byValue.get(value).push(card);});
+ const groups=[...byValue.entries()].map(([value,items])=>({
+  value:value,label:groupLabel(value),cards:items,start:0}));
+ groups.sort((a,b)=>{
+  if(activeGroup==='evidence'){
+   const order=(evidenceOrder[a.value]??9)-(evidenceOrder[b.value]??9);
+   if(order)return order;}
+  else if(a.cards.length!==b.cards.length)return b.cards.length-a.cards.length;
+  return compareText(a.label,b.label)||compareText(a.value,b.value);});
+ const ordered=[];
+ groups.forEach(group=>{group.start=ordered.length;ordered.push(...group.cards);});
+ return {ordered:ordered,groups:groups};}
+function makeGroupHeading(group,continued,printOnly){
+ const heading=document.createElement('h3');
+ heading.className=printOnly?'group-print-heading':'group-heading';
+ heading.dataset.groupValue=group.value;
+ if(activeView==='table')heading.setAttribute('role','row');
+ heading.textContent=groupFieldLabels[activeGroup]+': '+group.label+' ('+
+  group.cards.length+' matching'+(continued?', continued':'')+')';
+ return heading;}
+function renderGroupedOrder(matching,groups,visible,state){
+ if(activeGroup==='none'||!matching.length){
+  const matchingSet=new Set(matching);
+  grid.replaceChildren(tableHead,...matching,...cards.filter(card=>!matchingSet.has(card)).sort(compareCards));
+  return;}
+ const groupByCard=new Map();
+ groups.forEach(group=>group.cards.forEach(card=>groupByCard.set(card,group)));
+ const seenVisible=new Set();const nodes=[tableHead];
+ matching.forEach((card,index)=>{
+  const group=groupByCard.get(card);
+  if(index===group.start)nodes.push(makeGroupHeading(group,false,true));
+  if(visible.has(card)&&!seenVisible.has(group)){
+   seenVisible.add(group);
+   nodes.push(makeGroupHeading(group,group.start<state.start,false));}
+  nodes.push(card);});
+ const matchingSet=new Set(matching);
+ nodes.push(...cards.filter(card=>!matchingSet.has(card)).sort(compareCards));
+ grid.replaceChildren(...nodes);}
+function setGroup(key){activeGroup=key;
+ groupButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.group===activeGroup)));
+ reset();}
 function activeTileButton(){return tiles.find(tile=>tile.dataset.tileFilter===activeTile);}
 function optionLabel(option){
  return option.dataset&&option.dataset.label?option.dataset.label:option.textContent.replace(/\s+\(\d+\)$/,'');}
@@ -519,13 +631,16 @@ function clearAll(focusSearch){
  reset();
  if(focusSearch)q.focus();}
 function apply(){
- sortCards();
- const matching=cards.filter(card=>matches(card,''));
- matching.sort(compareCards);
+ const sortedMatching=cards.filter(card=>matches(card,''));
+ sortedMatching.sort(compareCards);
+ const grouped=groupedOrder(sortedMatching);
+ const matching=grouped.ordered;
  const size=pageSize.value==='all'?Math.max(1,matching.length):Number(pageSize.value);
  const state=pageState(matching.length,currentPage,size);currentPage=state.page;
  const visible=new Set(matching.slice(state.start,state.end));
  const matchingSet=new Set(matching);
+ tableHead.hidden=matching.length===0;
+ renderGroupedOrder(matching,grouped.groups,visible,state);
  cards.forEach(card=>{
   card.hidden=!visible.has(card);
   card.classList.toggle('is-matching',matchingSet.has(card));
@@ -534,17 +649,32 @@ function apply(){
  const sortLabel=sortSelect.options[sortSelect.selectedIndex].textContent;
  const activePreset=presets.find(button=>presetIsActive(button.dataset.preset));
  const presetPrefix=activePreset?'Preset: '+activePreset.dataset.presetLabel+' ('+activePreset.dataset.presetCount+'). ':'';
- const prefix=presetPrefix+tile.dataset.tileLabel+' ('+tile.dataset.tileCount+'). Sorted by '+sortLabel+'. ';
+ const groupPrefix=activeGroup==='none'?'':'Grouped by '+groupFieldLabels[activeGroup]+'. ';
+ const prefix=presetPrefix+tile.dataset.tileLabel+' ('+tile.dataset.tileCount+'). Sorted by '+sortLabel+'. '+groupPrefix;
  count.textContent=prefix+(matching.length?
   'Showing '+(state.start+1)+' to '+state.end+' of '+matching.length+' matching skills ('+cards.length+' total)':
   'No skills match the current search and filters ('+cards.length+' total)');
+ toolbarStatus.textContent=count.textContent;
  emptyState.hidden=matching.length!==0;
+ if(matching.length===0){
+  const causes=[];
+  const activePresetForEmpty=presets.find(button=>presetIsActive(button.dataset.preset));
+  if(activePresetForEmpty)causes.push('Preset: '+activePresetForEmpty.dataset.presetLabel);
+  else if(activeTile!=='total')causes.push('Tile: '+tile.dataset.tileLabel);
+  if(q.value.trim())causes.push('Search: '+q.value.trim());
+  filters.forEach(filter=>{if(filter.value)causes.push(filter.dataset.label+': '+filterLabel(filter));});
+  emptyMessage.textContent=causes.length?
+   'No skills match. Active cause: '+causes.join('; ')+'.':
+   'No skills are in this snapshot.';
+  emptyClearSearch.hidden=!q.value.trim();}
  clearTile.hidden=activeTile==='total';
  clearTile.textContent='Clear '+tile.dataset.tileLabel+' filter';
  breakdowns.forEach(button=>{
   const filter=filters.find(item=>item.id===button.dataset.breakdownField);
   button.setAttribute('aria-pressed',String(Boolean(filter)&&filter.value===button.dataset.breakdownValue));});
  presets.forEach(button=>button.setAttribute('aria-pressed',String(presetIsActive(button.dataset.preset))));
+ qualityButtons.forEach(button=>button.setAttribute('aria-pressed',String(stateIsActive(button))));
+ overlapButtons.forEach(button=>button.setAttribute('aria-pressed',String(stateIsActive(button))));
  updateFacetCounts();
  renderChips();
  pageLabels.forEach(label=>{label.textContent='Page '+state.page+' of '+state.pages;});
@@ -557,12 +687,45 @@ function setTileOnly(key){
  tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===key)));
  reset();}
 function setTile(key){q.value='';filters.forEach(f=>{f.value='';});setTileOnly(key);}
+function updateSnapshotTime(){
+ const generated=snapshotSection&&snapshotSection.dataset?
+  snapshotSection.dataset.generatedUtc:'';
+ const snapshotDate=new Date(generated);
+ if(!generated||Number.isNaN(snapshotDate.getTime())){
+  snapshotLocal.textContent='Snapshot local time unavailable.';
+  snapshotAge.textContent='Snapshot age at page open unavailable. This is a static snapshot and may be stale. It does not refresh itself.';
+  return;}
+ snapshotLocal.textContent='Snapshot local time: '+snapshotDate.toLocaleString(undefined,
+  {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'.';
+ const ageMs=Date.now()-snapshotDate.getTime();
+ let ageText;
+ if(ageMs<0)ageText='Snapshot time is after page open time. Check the snapshot date.';
+ else if(ageMs<60000)ageText='Snapshot age at page open: less than 1 minute.';
+ else{
+  const minutes=Math.floor(ageMs/60000);
+  const hours=Math.floor(minutes/60);
+  const days=Math.floor(hours/24);
+  if(days>=1)ageText='Snapshot age at page open: '+days+' day'+(days===1?'':'s')+'.';
+  else if(hours>=1)ageText='Snapshot age at page open: '+hours+' hour'+(hours===1?'':'s')+'.';
+  else ageText='Snapshot age at page open: '+minutes+' minute'+(minutes===1?'':'s')+'.';}
+ snapshotAge.textContent=ageText+' This is a static snapshot and may be stale. It does not refresh itself.';}
 function dialogIsOpen(){return Boolean(dialog&&(dialog.open||dialog.hasAttribute&&dialog.hasAttribute('open')));}
 function closeDetails(returnFocus){
  if(!dialogIsOpen())return;
  if(typeof dialog.close==='function'&&dialog.open)dialog.close();
  else{dialog.removeAttribute('open');dialog.open=false;dialog.hidden=true;}
  if(returnFocus!==false&&lastDetailOpener)lastDetailOpener.focus();}
+function helpIsOpen(){return Boolean(helpDialog&&(helpDialog.open||helpDialog.hasAttribute&&helpDialog.hasAttribute('open')));}
+function closeHelp(returnFocus){
+ if(!helpIsOpen())return;
+ if(typeof helpDialog.close==='function'&&helpDialog.open)helpDialog.close();
+ else{helpDialog.removeAttribute('open');helpDialog.open=false;helpDialog.hidden=true;}
+ if(returnFocus!==false&&lastHelpOpener)lastHelpOpener.focus();}
+function openHelp(opener){
+ lastHelpOpener=opener||helpButton;helpDialog.hidden=false;
+ if(typeof helpDialog.showModal==='function'&&!helpDialog.open)helpDialog.showModal();
+ else{helpDialog.setAttribute('open','');helpDialog.open=true;}
+ helpClose.focus();}
 function openDetails(card,opener){
  lastDetailOpener=opener;currentDetailName=card.dataset.name;detailCopyStatus.textContent='';
  const evidenceLabels={proven_last_used:'Proven last used',
@@ -591,6 +754,25 @@ function openDetails(card,opener){
    card.dataset.amends+' (target not in inventory)':'None';
   detailAmendmentJump.hidden=true;
   detailAmendmentJump.dataset.target='';}
+ const related=cards.filter(other=>other!==card&&
+  other.dataset.category===card.dataset.category).sort(compareCards);
+ detailRelatedSummary.textContent=related.length+' other skill'+
+  (related.length===1?'':'s')+' in category '+card.dataset.category+
+  '. Category match only.';
+ const relatedButtons=related.map(other=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='related-button';
+  button.dataset.name=other.dataset.name;
+  button.textContent=other.dataset.title+' ('+other.dataset.name+')';
+  button.setAttribute('aria-label','Jump to same category skill '+
+   other.dataset.title+' ('+other.dataset.name+')');
+  button.addEventListener('click',()=>jumpToSkill(other.dataset.name));
+  return button;});
+ if(relatedButtons.length)detailRelatedList.replaceChildren(...relatedButtons);
+ else{
+  const empty=document.createElement('p');
+  empty.className='muted';empty.textContent='No other skills in this category.';
+  detailRelatedList.replaceChildren(empty);}
  dialog.hidden=false;
  if(typeof dialog.showModal==='function'&&!dialog.open)dialog.showModal();
  else{dialog.setAttribute('open','');dialog.open=true;}
@@ -601,7 +783,7 @@ function jumpToSkill(name){
  closeDetails(false);
  activeTile='total';q.value='';filters.forEach(f=>{f.value='';});
  tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter==='total')));
- const ordered=[...cards].sort(compareCards);
+ const ordered=groupedOrder([...cards].sort(compareCards)).ordered;
  const size=pageSize.value==='all'?Math.max(1,ordered.length):Number(pageSize.value);
  currentPage=Math.floor(ordered.indexOf(target)/size)+1;
  apply();
@@ -609,6 +791,180 @@ function jumpToSkill(name){
  if(highlightTimer)clearTimeout(highlightTimer);
  highlightTimer=setTimeout(()=>target.classList.toggle('is-highlight',false),2000);
  target.focus();}
+
+function compareCard(name){return cards.find(card=>card.dataset.name===name);}
+function renderCompare(message){
+ compareButtons.forEach(button=>{
+  const selected=selectedCompare.includes(button.dataset.name);
+  button.setAttribute('aria-pressed',String(selected));
+  button.textContent=selected?'Selected for compare':'Compare';
+  const card=compareCard(button.dataset.name);
+  button.setAttribute('aria-label',(selected?'Remove from compare: ':'Add to compare: ')+
+   (card?card.dataset.title:button.dataset.name));});
+ compareTray.hidden=selectedCompare.length===0;
+ const names=selectedCompare.map(name=>{
+  const card=compareCard(name);return card?card.dataset.title+' ('+name+')':name;});
+ compareStatus.textContent=message||(selectedCompare.length===2?
+  'Two skills selected for compare.':selectedCompare.length===1?
+  'One skill selected. Select one more to compare.':'No skills selected for compare.');
+ const items=[];
+ selectedCompare.forEach((name,index)=>{
+  const item=document.createElement('span');item.textContent=names[index]+' ';
+  const remove=document.createElement('button');remove.type='button';
+  remove.className='compare-remove';remove.textContent='Remove';
+  remove.dataset.name=name;
+  remove.setAttribute('aria-label','Remove '+names[index]+' from compare');
+  remove.addEventListener('click',()=>toggleCompare(name,remove));
+  item.appendChild(remove);items.push(item);});
+ compareSelected.replaceChildren(...items);
+ compareOpen.disabled=selectedCompare.length!==2;}
+function toggleCompare(name,opener){
+ const index=selectedCompare.indexOf(name);
+ if(index>=0){
+  selectedCompare.splice(index,1);renderCompare();
+  if(opener&&opener.className==='compare-remove'){
+   if(selectedCompare.length)compareClear.focus();
+   else{const button=compareButtons.find(item=>item.dataset.name===name);
+    if(button)button.focus();}}
+  return;}
+ if(selectedCompare.length>=2){
+  renderCompare('Compare holds two skills. Remove one before adding another.');
+  return;}
+ selectedCompare.push(name);renderCompare();}
+function clearCompare(focusTarget){
+ selectedCompare=[];renderCompare();
+ if(focusTarget&&focusTarget.focus)focusTarget.focus();}
+function compareValue(card,field){
+ const evidenceLabels={proven_last_used:'Proven last used',
+  configured_in_prompt:'Configured in prompt (not proof of use)',unknown:'Use unknown'};
+ if(field==='title')return card.dataset.title;
+ if(field==='name')return card.dataset.name;
+ if(field==='category')return card.dataset.category;
+ if(field==='source')return card.dataset.source;
+ if(field==='status')return card.dataset.status==='retired'?'Retired':'Installed';
+ if(field==='evidence')return evidenceLabels[card.dataset.evidence]||card.dataset.evidence;
+ if(field==='prompt')return card.dataset.prompt==='true'?'Yes':'No';
+ if(field==='learned')return card.dataset.learned==='true'?'Yes':'No';
+ if(field==='custom')return card.dataset.custom==='true'?'Yes':'No';
+ if(field==='preferred')return card.dataset.preferred==='unknown'?
+  'Not recorded in supplied data':(card.dataset.preferred==='true'?'Yes':'No');
+ if(field==='amends')return card.dataset.amends?
+  card.dataset.amends+(card.dataset.amendsTargetExists==='true'?'':' (target not in inventory)'):'None';
+ if(field==='lastUsed')return card.dataset.lastUsed||'No proven timestamp';
+ return '';}
+function compareIsOpen(){return Boolean(compareDialog&&(compareDialog.open||compareDialog.hasAttribute&&compareDialog.hasAttribute('open')));}
+function closeCompare(returnFocus){
+ if(!compareIsOpen())return;
+ if(typeof compareDialog.close==='function'&&compareDialog.open)compareDialog.close();
+ else{compareDialog.removeAttribute('open');compareDialog.open=false;compareDialog.hidden=true;}
+ if(returnFocus!==false&&lastCompareOpener)lastCompareOpener.focus();}
+function openCompare(opener){
+ if(selectedCompare.length!==2)return;
+ const pair=selectedCompare.map(compareCard);
+ if(pair.some(card=>!card))return;
+ lastCompareOpener=opener&&opener.focus?opener:compareOpen;
+ compareHeadA.textContent=pair[0].dataset.title;
+ compareHeadB.textContent=pair[1].dataset.title;
+ const fields=[['Title','title'],['Skill name','name'],['Category','category'],
+  ['Source','source'],['Status','status'],['Evidence','evidence'],
+  ['Configured in prompt','prompt'],['Learned','learned'],['Custom','custom'],
+  ['Preferred','preferred'],['Amends','amends'],['Last used (UTC)','lastUsed']];
+ const rows=fields.map(([label,field])=>{
+  const row=document.createElement('tr');
+  const head=document.createElement('th');head.textContent=label;
+  head.setAttribute('scope','row');
+  const first=document.createElement('td');first.textContent=compareValue(pair[0],field);
+  const second=document.createElement('td');second.textContent=compareValue(pair[1],field);
+  row.replaceChildren(head,first,second);return row;});
+ compareTableBody.replaceChildren(...rows);
+ compareDialog.hidden=false;
+ if(typeof compareDialog.showModal==='function'&&!compareDialog.open)compareDialog.showModal();
+ else{compareDialog.setAttribute('open','');compareDialog.open=true;}
+ compareClose.focus();}
+function setView(key){activeView=key;
+ grid.classList.toggle('list-view',activeView==='list');
+ grid.classList.toggle('minimal-view',activeView==='minimal');
+ grid.classList.toggle('table-view',activeView==='table');
+ grid.setAttribute('role',activeView==='table'?'table':'list');
+ cards.forEach(card=>card.setAttribute('role',activeView==='table'?'row':'listitem'));
+ tableCells.forEach(cell=>cell.setAttribute('role',activeView==='table'?'cell':'presentation'));
+ viewButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.view===activeView)));
+ apply();}
+function setTheme(key){activeTheme=key;
+ document.documentElement.dataset.theme=activeTheme;
+ document.documentElement.setAttribute('data-theme',activeTheme);
+ themeButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.themeChoice===activeTheme)));}
+function applyPreset(key){const preset=presetStates[key];if(!preset)return;
+ q.value='';filters.forEach(f=>{f.value=preset.filters[f.id]||'';});
+ activeTile=preset.tile;
+ tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===activeTile)));
+ reset();}
+function commandIsOpen(){return Boolean(commandDialog&&(commandDialog.open||commandDialog.hasAttribute&&commandDialog.hasAttribute('open')));}
+function closeCommand(returnFocus){
+ if(!commandIsOpen())return;
+ if(typeof commandDialog.close==='function'&&commandDialog.open)commandDialog.close();
+ else{commandDialog.removeAttribute('open');commandDialog.open=false;commandDialog.hidden=true;}
+ if(returnFocus!==false&&lastCommandOpener)lastCommandOpener.focus();}
+function commandActions(){
+ const actions=[];
+ tiles.forEach(tile=>actions.push({label:'Show tile: '+tile.dataset.tileLabel+' ('+tile.dataset.tileCount+')',
+  keywords:'tile preset filter '+tile.dataset.tileLabel,
+  run:()=>{setTile(tile.dataset.tileFilter);tile.focus();}}));
+ presets.forEach(button=>actions.push({label:'Show preset: '+button.dataset.presetLabel+' ('+button.dataset.presetCount+')',
+  keywords:'insight preset filter '+button.dataset.presetLabel,
+  run:()=>{applyPreset(button.dataset.preset);button.focus();}}));
+ actions.push({label:'Clear all filters',keywords:'clear reset filters search',
+  run:()=>clearAll(true)});
+ if(selectedCompare.length===2)actions.push({label:'Open compare',keywords:'compare two skills',
+  run:()=>openCompare(commandOpen)});
+ if(selectedCompare.length)actions.push({label:'Clear compare',keywords:'clear compare selection',
+  run:()=>clearCompare(commandOpen)});
+ [['cards','Cards'],['list','Compact'],['minimal','Minimal'],['table','Table']].forEach(([key,label])=>
+  actions.push({label:'Set density: '+label,keywords:'density view '+label,
+   run:()=>{setView(key);viewButtons.find(item=>item.dataset.view===key).focus();}}));
+ [['system','System'],['light','Light'],['dark','Dark']].forEach(([key,label])=>
+  actions.push({label:'Set theme: '+label,keywords:'theme appearance '+label,
+   run:()=>{setTheme(key);themeButtons.find(item=>item.dataset.themeChoice===key).focus();}}));
+ [['none','None'],['category','Category'],['source','Source'],['evidence','Evidence'],['status','Status']]
+  .forEach(([key,label])=>actions.push({label:'Group by: '+label,
+   keywords:'group grouping '+label,
+   run:()=>{setGroup(key);groupButtons.find(item=>item.dataset.group===key).focus();}}));
+ actions.push({label:'Open search help and shortcuts',keywords:'help shortcuts keyboard search',
+  run:()=>openHelp(commandOpen)});
+ [['overview','Overview'],['breakdowns','Breakdowns'],['presets','Presets'],['data-quality','Data quality'],['overlap','Overlap matrix'],['skills','Skills']]
+  .forEach(([id,label])=>actions.push({label:'Go to section: '+label,
+   keywords:'section jump '+label,
+   run:()=>{const section=document.getElementById(id);
+    if(section){if(section.scrollIntoView)section.scrollIntoView();section.focus();}}}));
+ cards.forEach(card=>actions.push({
+  label:'Jump to skill: '+card.dataset.title+' ('+card.dataset.name+')',
+  keywords:'skill jump '+card.dataset.title+' '+card.dataset.name,
+  run:()=>jumpToSkill(card.dataset.name)}));
+ return actions;}
+function renderCommandActions(){
+ const tokens=fold(commandInput.value.trim()).split(/\s+/).filter(Boolean);
+ const matching=commandActions().filter(action=>{
+  const text=fold(action.label+' '+action.keywords);
+  return tokens.every(token=>text.includes(token));});
+ visibleCommandActions=matching.slice(0,12);
+ const buttons=visibleCommandActions.map(action=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='command-action';button.textContent=action.label;
+  button.dataset.actionLabel=action.label;
+  button.addEventListener('click',()=>runCommandAction(action));
+  return button;});
+ commandList.replaceChildren(...buttons);
+ commandCount.textContent=matching.length+' matching actions. Showing '+visibleCommandActions.length+'.';
+ const more=matching.length-visibleCommandActions.length;
+ commandMore.hidden=more===0;
+ commandMore.textContent=more?more+' more actions. Keep typing to narrow.':'';}
+function runCommandAction(action){closeCommand(false);action.run();}
+function openCommand(opener){
+ lastCommandOpener=opener&&opener.focus?opener:commandOpen;
+ commandInput.value='';renderCommandActions();commandDialog.hidden=false;
+ if(typeof commandDialog.showModal==='function'&&!commandDialog.open)commandDialog.showModal();
+ else{commandDialog.setAttribute('open','');commandDialog.open=true;}
+ commandInput.focus();}
 q.addEventListener('input',reset);filters.forEach(f=>f.addEventListener('change',reset));
 pageSize.addEventListener('change',reset);sortSelect.addEventListener('change',reset);
 tiles.forEach(tile=>tile.addEventListener('click',()=>{
@@ -619,16 +975,32 @@ breakdowns.forEach(button=>button.addEventListener('click',()=>{
  activeTile='total';
  tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter==='total')));
  reset();}));
-presets.forEach(button=>button.addEventListener('click',()=>{
- const preset=presetStates[button.dataset.preset];if(!preset)return;
- q.value='';filters.forEach(f=>{f.value=preset.filters[f.id]||'';});
- activeTile=preset.tile;
- tiles.forEach(tile=>tile.setAttribute('aria-pressed',String(tile.dataset.tileFilter===activeTile)));
- reset();}));
-viewButtons.forEach(button=>button.addEventListener('click',()=>{
- activeView=button.dataset.view;
- grid.classList.toggle('list-view',activeView==='list');
- viewButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.view===activeView)));}));
+presets.forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.preset)));
+qualityButtons.forEach(button=>button.addEventListener('click',()=>applyButtonState(button)));
+overlapButtons.forEach(button=>button.addEventListener('click',()=>applyButtonState(button)));
+compareButtons.forEach(button=>button.addEventListener('click',()=>toggleCompare(button.dataset.name,button)));
+compareOpen.addEventListener('click',()=>openCompare(compareOpen));
+compareClear.addEventListener('click',()=>clearCompare(compareOpen));
+compareClose.addEventListener('click',()=>closeCompare(true));
+if(compareDialog.addEventListener)compareDialog.addEventListener('close',()=>{
+ if(lastCompareOpener&&document.activeElement!==lastCompareOpener)lastCompareOpener.focus();});
+viewButtons.forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
+groupButtons.forEach(button=>button.addEventListener('click',()=>setGroup(button.dataset.group)));
+themeButtons.forEach(button=>button.addEventListener('click',()=>setTheme(button.dataset.themeChoice)));
+commandOpen.addEventListener('click',()=>openCommand(commandOpen));
+commandClose.addEventListener('click',()=>closeCommand(true));
+commandInput.addEventListener('input',renderCommandActions);
+commandInput.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&visibleCommandActions.length){
+  event.preventDefault();runCommandAction(visibleCommandActions[0]);}});
+if(commandDialog.addEventListener)commandDialog.addEventListener('close',()=>{
+ if(lastCommandOpener&&document.activeElement!==lastCommandOpener)lastCommandOpener.focus();});
+fieldToggles.forEach(toggle=>toggle.addEventListener('change',()=>{
+ grid.classList.toggle('hide-'+toggle.dataset.fieldToggle,!toggle.checked);}));
+helpButton.addEventListener('click',()=>openHelp(helpButton));
+helpClose.addEventListener('click',()=>closeHelp(true));
+if(helpDialog.addEventListener)helpDialog.addEventListener('close',()=>{
+ if(lastHelpOpener&&document.activeElement!==lastHelpOpener)lastHelpOpener.focus();});
 detailButtons.forEach(button=>button.addEventListener('click',()=>{
  const card=cards.find(item=>item.dataset.name===button.dataset.name);
  if(card)openDetails(card,button);}));
@@ -648,6 +1020,7 @@ if(dialog.addEventListener)dialog.addEventListener('close',()=>{
 clearTile.addEventListener('click',()=>{setTile('total');
  tiles.find(tile=>tile.dataset.tileFilter==='total').focus();});
 emptyClear.addEventListener('click',()=>clearAll(true));
+emptyClearSearch.addEventListener('click',()=>{q.value='';reset();q.focus();});
 pageButtons.forEach(button=>button.addEventListener('click',()=>{
  const action=button.dataset.pageAction;
  if(action==='first')currentPage=1;
@@ -655,18 +1028,34 @@ pageButtons.forEach(button=>button.addEventListener('click',()=>{
  else currentPage+=action==='previous'?-1:1;
  apply();}));
 document.addEventListener('keydown',event=>{
+ if((event.ctrlKey!==event.metaKey)&&!event.altKey&&
+    event.key&&event.key.toLowerCase()==='k'){
+  event.preventDefault();
+  if(commandIsOpen())closeCommand(true);
+  else if(!helpIsOpen()&&!dialogIsOpen()&&!compareIsOpen())
+   openCommand(document.activeElement&&document.activeElement.focus?document.activeElement:commandOpen);
+  return;}
+ if(event.key==='Escape'&&commandIsOpen()){
+  event.preventDefault();closeCommand(true);return;}
+ if(event.key==='Escape'&&helpIsOpen()){
+  event.preventDefault();closeHelp(true);return;}
  if(event.key==='Escape'&&dialogIsOpen()){
   event.preventDefault();closeDetails(true);return;}
+ if(event.key==='Escape'&&compareIsOpen()){
+  event.preventDefault();closeCompare(true);return;}
  if(event.ctrlKey||event.metaKey||event.altKey)return;
  const target=event.target||document.activeElement;
  const tag=target&&target.tagName?target.tagName.toLowerCase():'';
  const typing=tag==='input'||tag==='select'||tag==='textarea'||Boolean(target&&target.isContentEditable);
- if(event.key==='/'&&!typing){event.preventDefault();q.focus();}
+ if(event.key==='?'&&!typing){event.preventDefault();openHelp(document.activeElement&&document.activeElement.focus?document.activeElement:helpButton);}
+ else if(event.key==='/'&&!typing){event.preventDefault();q.focus();}
  else if((event.key==='n'||event.key==='N')&&!typing){currentPage+=1;apply();}
  else if((event.key==='p'||event.key==='P')&&!typing){currentPage-=1;apply();}
  else if(event.key==='Escape'){
   if(q.value){q.value='';reset();}
   else if(activeTile!=='total'||filters.some(f=>f.value))clearAll(false);}});
+updateSnapshotTime();
+renderCompare();
 apply();
 
 
@@ -777,14 +1166,20 @@ def render_html(data: dict[str, Any]) -> str:
         ("status", "Status", totals["by_status"]),
         ("evidence", "Evidence", totals["by_use_evidence"]),
     ]
+    def breakdown_percent(n: int) -> str:
+        total = totals["skills"]
+        return f"{(100 * n / total if total else 0):.1f}"
+
     breakdown_html = "".join(
         f'<section class="breakdown"><h3>{e(title)}</h3>' + "".join(
             f'<button type="button" class="breakdown-button" '
             f'data-breakdown-field="{e(field)}" data-breakdown-value="{e(value)}" '
-            f'data-breakdown-count="{e(n)}" aria-pressed="false" '
-            f'aria-label="Filter by {e(title)} {e(EVIDENCE_LABELS.get(value, value))}, {e(n)} skills">'
+            f'data-breakdown-count="{e(n)}" '
+            f'data-breakdown-percent="{e(breakdown_percent(n))}" aria-pressed="false" '
+            f'aria-label="Filter by {e(title)} {e(EVIDENCE_LABELS.get(value, value))}, '
+            f'{e(n)} skills, {e(breakdown_percent(n))} percent of {e(totals["skills"])} total skills">'
             f'<span class="breakdown-name">{e(EVIDENCE_LABELS.get(value, value))}</span>'
-            f'<span>{e(n)} skills</span>'
+            f'<span>{e(n)} skills ({e(breakdown_percent(n))}%)</span>'
             f'<meter min="0" max="{e(max(1, totals["skills"]))}" value="{e(n)}" '
             f'aria-label="{e(n)} of {e(totals["skills"])} skills"></meter></button>'
             for value, n in values.items()
@@ -811,17 +1206,137 @@ def render_html(data: dict[str, Any]) -> str:
         for key, label, predicate in preset_specs
         for n in [sum(1 for s in skills if predicate(s))]
     )
+    def state_attrs(tile: str = "total", **filters: str) -> str:
+        attrs = [f'data-state-tile="{e(tile)}"']
+        attrs.extend(
+            f'data-state-{field}="{e(value)}"'
+            for field, value in filters.items() if value
+        )
+        return " ".join(attrs)
+
+    preferred_recorded = sum(1 for s in skills if s["preferred"] is not None)
+    quality_specs = [
+        ("warnings", "Collection warnings", len(data["errors"]), None,
+         "Warnings are listed below. No skill filter."),
+        ("amendment_target_missing", "Amendment target missing",
+         sum(1 for s in skills if s["amends"] and s["amends"] not in skill_names),
+         state_attrs(flag="amendment_target_missing"), "Select to list exactly these skills."),
+        ("preferred_recorded" if preferred_known else "preferred_not_recorded",
+         "Preferred recorded" if preferred_known else "Preferred not recorded",
+         preferred_recorded if preferred_known else len(skills), None,
+         "Preferred state comes only from supplied data. No skill filter."),
+        ("timestamp_after_snapshot", "Timestamp after snapshot",
+         sum(1 for s in skills
+             if _recency_bucket(data["generated_utc"], s["last_used_utc"]) == "future"),
+         state_attrs(recency="future"), "Select to list exactly these skills."),
+        ("use_unknown", "Use unknown",
+         sum(1 for s in skills if s["use_evidence"] == "unknown"),
+         state_attrs(evidence="unknown"), "Select to list exactly these skills."),
+        ("retired_configured", "Retired and Configured in prompt",
+         sum(1 for s in skills
+             if s["status"] == "retired" and s["include_in_prompt"]),
+         state_attrs(tile="retired", flag="configured_in_prompt"),
+         "Select to list exactly these skills."),
+    ]
+    quality_html = "".join(
+        (
+            f'<button type="button" class="quality-button" data-quality="{e(key)}" '
+            f'data-quality-label="{e(label)}" data-quality-count="{e(n)}" {attrs} '
+            f'aria-pressed="false" aria-label="Filter by {e(label)}, {e(n)} skills">'
+            f'<strong>{e(n)}</strong><span class="quality-name">{e(label)}</span>'
+            f'<span class="muted"> {e(note)}</span></button>'
+            if attrs else
+            f'<div class="quality-item" data-quality-item="{e(key)}" '
+            f'data-quality-label="{e(label)}" data-quality-count="{e(n)}">'
+            f'<strong>{e(n)}</strong><span>{e(label)}</span>'
+            f'<span class="muted"> {e(note)}</span></div>'
+        )
+        for key, label, n, attrs, note in quality_specs
+    )
+
+    evidence_values = ["proven_last_used", "configured_in_prompt", "unknown"]
+    source_values = sorted({s["source"] for s in skills}, key=str.lower)
+    status_values = [v for v in ("installed", "retired")
+                     if any(s["status"] == v for s in skills)]
+
+    def overlap_button(key: str, label: str, n: int, attrs: str) -> str:
+        return (
+            f'<button type="button" class="overlap-button" data-overlap="{e(key)}" '
+            f'data-overlap-label="{e(label)}" data-overlap-count="{e(n)}" {attrs} '
+            f'aria-pressed="false" aria-label="Filter by {e(label)}, {e(n)} skills">{e(n)}</button>'
+        )
+
+    def matrix(title: str, columns: list[str], column_labels: dict[str, str],
+               row_field: str, column_field: str) -> str:
+        head = "".join(f'<th scope="col">{e(column_labels.get(v, v))}</th>'
+                       for v in columns)
+        rows = []
+        for evidence in evidence_values:
+            cells = []
+            for value in columns:
+                n = sum(1 for s in skills
+                        if s["use_evidence"] == evidence
+                        and s[column_field] == value)
+                label = f"{EVIDENCE_LABELS[evidence]} and {column_labels.get(value, value)}"
+                cells.append("<td>" + overlap_button(
+                    f"evidence_{column_field}_{evidence}_{value}", label, n,
+                    state_attrs(**{"evidence": evidence, column_field: value}),
+                ) + "</td>")
+            rows.append(
+                f'<tr><th scope="row">{e(EVIDENCE_LABELS[evidence])}</th>'
+                + "".join(cells) + "</tr>"
+            )
+        return (
+            f'<section class="overlap-wrap"><h3>{e(title)}</h3>'
+            f'<table class="overlap-table"><thead><tr><th scope="col">Evidence</th>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></section>'
+        )
+
+    pair_specs = [
+        ("custom_learned", "Custom and Learned",
+         lambda s: s["custom"] and s["learned"],
+         state_attrs(tile="custom", flag="learned")),
+        ("retired_learned", "Retired and Learned",
+         lambda s: s["status"] == "retired" and s["learned"],
+         state_attrs(tile="retired", flag="learned")),
+        ("custom_retired", "Custom and Retired",
+         lambda s: s["custom"] and s["status"] == "retired",
+         state_attrs(tile="custom", status="retired")),
+    ]
+    pair_rows = "".join(
+        f'<tr><th scope="row">{e(label)}</th><td>'
+        + overlap_button(key, label, sum(1 for s in skills if predicate(s)), attrs)
+        + "</td></tr>"
+        for key, label, predicate, attrs in pair_specs
+    )
+    overlap_html = (
+        matrix("Evidence by source", source_values,
+               {v: v[:1].upper() + v[1:] for v in source_values},
+               "use_evidence", "source")
+        + matrix("Evidence by status", status_values,
+                 {"installed": "Installed", "retired": "Retired"},
+                 "use_evidence", "status")
+        + '<section class="overlap-wrap"><h3>Flag pairs</h3>'
+        + '<table class="overlap-table"><thead><tr><th scope="col">Intersection</th>'
+        + '<th scope="col">Skills</th></tr></thead><tbody>'
+        + pair_rows + "</tbody></table></section>"
+    )
     cards = []
     for s in skills:
-        tags = [s["source"], s["status"], s["category"], EVIDENCE_LABELS[s["use_evidence"]]]
+        tags = [(s["status"], "status")]
         if s["learned"]:
-            tags.append("learned")
+            tags.append(("learned", "learned"))
         if s["preferred"] is True:
-            tags.append("preferred")
+            tags.append(("preferred", "preferred"))
         details = []
         age = _relative_age(data["generated_utc"], s["last_used_utc"])
+        last_used_html = ""
         if s["last_used_utc"]:
-            details.append(f"Last used (UTC): {s['last_used_utc']} ({age})")
+            last_used_html = (
+                f'<p class="muted card-last-used">Last used (UTC): '
+                f'{e(s["last_used_utc"])} ({e(age)})</p>')
+        else:
+            last_used_html = '<p class="muted table-last-empty">No proven timestamp</p>'
         if s["amends"] and s["amends"] not in skill_names:
             details.append(f"Amends: {s['amends']} (target not in inventory)")
         elif s["amends"]:
@@ -843,6 +1358,9 @@ def render_html(data: dict[str, Any]) -> str:
             s["amends"] or "",
         ])
         status_text = "Retired" if s["status"] == "retired" else "Installed"
+        tag_html = "".join(
+            f'<span class="tag tag-{e(kind)}">{e(text)}</span>'
+            for text, kind in tags)
         cards.append(
             f'<article class="card" tabindex="-1" data-name="{e(s["name"])}" data-title="{e(s["title"])}" '
             f'data-description="{e(s["description"])}" '
@@ -855,14 +1373,25 @@ def render_html(data: dict[str, Any]) -> str:
             f'data-amends-target-exists="{str(bool(s["amends"] and s["amends"] in skill_names)).lower()}" '
             f'data-custom="{str(s["custom"]).lower()}" data-learned="{str(s["learned"]).lower()}" '
             f'data-amendment="{str(bool(s["amends"])).lower()}">'
+            f'<div class="table-cell skill-cell" data-label="Skill">'
             f'<div class="card-head"><h3>{e(s["title"])}</h3>'
             f'<span class="status-badge status-{e(s["status"])}">{e(status_text)}</span></div>'
-            f'<code>{e(s["name"])}</code><p>{e(s["description"])}</p>'
-            f'<div class="tags">{"".join(f"<span class=tag>{e(t)}</span>" for t in tags)}</div>'
-            f'<p class="muted">{e(" · ".join(details))}</p>'
+            f'<code>{e(s["name"])}</code><p class="card-description">{e(s["description"])}</p>'
+            f'<div class="tags">{tag_html}</div>'
+            f'<p class="muted card-details">{e(" · ".join(details))}</p></div>'
+            f'<div class="table-cell category-cell" data-label="Category">'
+            f'<span class="tag tag-category">{e(s["category"])}</span></div>'
+            f'<div class="table-cell source-cell" data-label="Source">'
+            f'<span class="tag tag-source">{e(s["source"])}</span></div>'
+            f'<div class="table-cell evidence-cell" data-label="Evidence">'
+            f'<span class="tag tag-evidence">{e(EVIDENCE_LABELS[s["use_evidence"]])}</span></div>'
+            f'<div class="table-cell last-used-cell" data-label="Last used">{last_used_html}</div>'
+            f'<div class="table-cell actions-cell" data-label="Actions">'
             f'<div class="card-actions"><button type="button" class="details-button" '
             f'data-name="{e(s["name"])}" aria-label="Details for {e(s["title"])}">Details</button>'
-            f'{amendment_action}</div></article>'
+            f'<button type="button" class="compare-button" data-name="{e(s["name"])}" '
+            f'aria-pressed="false" aria-label="Add to compare: {e(s["title"])}">Compare</button>'
+            f'{amendment_action}</div></div></article>'
         )
     def pagination(position: str) -> str:
         return (
@@ -911,21 +1440,25 @@ def render_html(data: dict[str, Any]) -> str:
         ("future", "Timestamp after snapshot"),
     ]
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-theme="system"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
 <title>Muse Skills Dashboard</title><style>{CSS}</style></head><body>
 <a class="skip-link" href="#skills">Skip to skills</a><main>
 <h1>Muse Skills Dashboard</h1>
-<section class="snapshot" aria-label="Snapshot freshness">
-<strong>Snapshot generated {e(data['generated_utc'])}</strong>
+<section id="overview" tabindex="-1" class="snapshot" aria-label="Snapshot freshness" data-generated-utc="{e(data['generated_utc'])}">
+<strong>Snapshot generated {e(data['generated_utc'])} (UTC)</strong>
+<p id="snapshot-local" class="muted">Snapshot local time is shown when the page script runs.</p>
+<p id="snapshot-age" class="muted">Snapshot age at page open is shown when the page script runs. This is a static snapshot and may be stale. It does not refresh itself.</p>
 <p class="muted">Built from local skill metadata. This page makes no network calls. Relative last used ages use this snapshot time.</p>
 {warning_html}</section>
-<p class="muted">Select a total to list only those skills. Select it again, select Total skills, or use Clear to show all skills. Press slash to focus search. Press N or P for next or previous page. Press Escape to clear search or refinements.</p>
+<p class="muted">Tile counts overlap. Do not add tile counts together. Select a total to list only those skills. Select it again, select Total skills, or use Clear to show all skills. Press Control K or Command K for the command menu. Press slash to focus search. Press N or P for next or previous page. Press Escape to clear search or refinements.</p>
 <section class="stats" aria-label="Totals">{stat_html}</section>
-<h2>Breakdowns</h2><p class="muted">Breakdown counts are global snapshot counts. Select a breakdown count to list exactly those skills.</p>
+<h2 id="breakdowns" tabindex="-1">Breakdowns</h2><p class="muted">Breakdown counts are global snapshot counts. Exact count comes first. Percent uses total skills and rounds to one decimal. Select a breakdown count to list exactly those skills.</p>
 <div class="breakdowns">{breakdown_html}</div>
-<h2>Insight presets</h2><p class="muted">Each preset lists exactly the skills matching its label.</p><div class="presets">{preset_html}</div>
+<h2 id="presets" tabindex="-1">Insight presets</h2><p class="muted">Each preset lists exactly the skills matching its label.</p><div class="presets">{preset_html}</div>
+<h2 id="data-quality" tabindex="-1">Data quality</h2><p class="muted">Exact counts from supplied data only. Filterable counts list exactly those skills. Plain counts have no skill filter.</p><div class="quality-panel">{quality_html}</div>
+<h2 id="overlap" tabindex="-1">Overlap matrix</h2><p class="muted">Each cell is an exact intersection. Select a count to list exactly those skills. Overlaps are not additive. Do not add these counts together.</p>{overlap_html}
 <details><summary>How use is labelled</summary><ul>{''.join(f'<li>{e(x)}</li>' for x in data['evidence_notes'])}</ul></details>
 <h2 id="skills" tabindex="-1">Skills</h2><div class="controls">
 <label>Search<input id="q" type="search" autocomplete="off" aria-describedby="search-hint"></label>
@@ -939,12 +1472,51 @@ def render_html(data: dict[str, Any]) -> str:
 <label>Skills per page<select id="page-size"><option value="12" selected>12</option><option value="24">24</option><option value="48">48</option><option value="all">All</option></select></label></div>
 <p id="search-hint" class="muted">Search matches every word. Accents are optional. Qualifiers include category:travel, source:custom, status:retired, evidence:proven, evidence:configured, evidence:unknown, name:notes, amends:base, is:learned, is:custom, is:retired, is:amendment, is:configured, and is:preferred. Press slash to focus search. Timestamp age uses the snapshot time and is not activity or frequency.</p>
 <div id="active-chips" class="chips" aria-label="Active filters"></div>
-<div class="view-toggle" role="group" aria-label="Skill list view"><span>View:</span>
+<div class="results-toolbar" aria-label="Results toolbar">
+<nav class="section-links" aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#breakdowns">Breakdowns</a><a href="#presets">Presets</a><a href="#data-quality">Data quality</a><a href="#overlap">Overlap matrix</a><a href="#skills">Skills</a></nav>
+<p id="toolbar-status" class="toolbar-status" aria-hidden="true"></p>
+<button type="button" class="toolbar-button" id="command-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">Command menu</button>
+<details class="fields"><summary>Fields</summary><div class="fields-panel">
+<label><input type="checkbox" data-field-toggle="description" checked> Description</label>
+<label><input type="checkbox" data-field-toggle="tags" checked> Tags</label>
+<label><input type="checkbox" data-field-toggle="last-used" checked> Last used</label>
+<p class="muted">Details always stays visible. Field choices stay only in page memory. Print restores full fields.</p>
+</div></details>
+<div class="segmented" role="group" aria-label="Skill density"><span>Density:</span>
 <button type="button" class="view-button" data-view="cards" aria-pressed="true">Cards</button>
-<button type="button" class="view-button" data-view="list" aria-pressed="false">Compact list</button></div>
+<button type="button" class="view-button" data-view="list" aria-pressed="false">Compact</button>
+<button type="button" class="view-button" data-view="minimal" aria-pressed="false">Minimal</button>
+<button type="button" class="view-button" data-view="table" aria-pressed="false">Table</button></div>
+<div class="segmented" role="group" aria-label="Group skills"><span>Group by:</span>
+<button type="button" class="group-button" data-group="none" aria-pressed="true">None</button>
+<button type="button" class="group-button" data-group="category" aria-pressed="false">Category</button>
+<button type="button" class="group-button" data-group="source" aria-pressed="false">Source</button>
+<button type="button" class="group-button" data-group="evidence" aria-pressed="false">Evidence</button>
+<button type="button" class="group-button" data-group="status" aria-pressed="false">Status</button></div>
+<div class="segmented" role="group" aria-label="Theme"><span>Theme:</span>
+<button type="button" class="theme-button" data-theme-choice="system" aria-pressed="true">System</button>
+<button type="button" class="theme-button" data-theme-choice="light" aria-pressed="false">Light</button>
+<button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="false">Dark</button></div>
+<button type="button" class="toolbar-button" id="search-help" aria-haspopup="dialog">Search help</button></div>
 <p id="shown" role="status" aria-live="polite"></p><button id="clear-tile" class="clear-tile" type="button" hidden>Clear tile filter</button>{pagination('top')}
-<section id="skill-list" class="grid" aria-label="Skill list">{''.join(cards)}</section>
-<div id="empty-state" class="empty-state" hidden><p>No skills match.</p><button id="empty-clear" type="button">Clear all filters</button></div>
+<section id="skill-list" class="grid" role="list" aria-label="Skill list"><div id="table-head" class="table-head" role="row"><span role="columnheader">Skill</span><span role="columnheader">Category</span><span role="columnheader">Source</span><span role="columnheader">Evidence</span><span role="columnheader">Last used</span><span role="columnheader">Actions</span></div>{''.join(cards)}</section>
+<div id="compare-tray" class="compare-tray" aria-label="Compare selection" hidden>
+<p><strong>Compare selection.</strong> <span id="compare-status" role="status" aria-live="polite"></span> <span id="compare-selected"></span></p>
+<button type="button" id="compare-open" disabled>Compare selected skills</button>
+<button type="button" id="compare-clear">Clear compare</button></div>
+<div id="empty-state" class="empty-state" hidden><p id="empty-message">No skills match.</p><div class="empty-actions"><button id="empty-clear-search" class="toolbar-button" type="button" hidden>Clear search</button><button id="empty-clear" class="toolbar-button" type="button">Clear all filters</button></div></div>
+<dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title" hidden>
+<h2 id="help-title">Search help and keyboard shortcuts</h2>
+<p>Search matches every word. Accents are optional. Combine plain words with qualifiers such as category:travel, source:custom, status:retired, evidence:proven, evidence:configured, evidence:unknown, name:notes, amends:base, is:learned, is:custom, is:retired, is:amendment, is:configured, and is:preferred. Unknown fields fall back to literal text.</p>
+<ul><li><kbd>Control K</kbd> or <kbd>Command K</kbd> opens the command menu.</li><li><kbd>/</kbd> focuses search.</li><li><kbd>?</kbd> opens this help.</li><li><kbd>N</kbd> and <kbd>P</kbd> move to the next or previous page.</li><li><kbd>Escape</kbd> closes an open dialog first, then clears search or refinements.</li></ul>
+<p><button type="button" class="dialog-close" id="help-close">Close</button></p></dialog>
+<dialog id="command-dialog" aria-labelledby="command-title" hidden>
+<h2 id="command-title">Command menu</h2>
+<label>Find an action or skill<input id="command-input" type="search" autocomplete="off" aria-describedby="command-count"></label>
+<p id="command-count" role="status" aria-live="polite"></p>
+<div id="command-list" class="command-list"></div>
+<p id="command-more" class="command-more" hidden></p>
+<p><button type="button" class="dialog-close" id="command-close">Close</button></p></dialog>
 <dialog id="detail-dialog" aria-labelledby="detail-title" hidden>
 <h2 id="detail-title"></h2><dl>
 <dt>Skill name</dt><dd id="detail-name"></dd>
@@ -960,7 +1532,15 @@ def render_html(data: dict[str, Any]) -> str:
 <dt>Amends</dt><dd id="detail-amends"></dd>
 <dt>Last used (UTC)</dt><dd id="detail-last-used"></dd>
 <dt>Age at snapshot</dt><dd id="detail-relative-age"></dd></dl>
+<section aria-labelledby="detail-related-title"><h3 id="detail-related-title">Other skills in same category</h3>
+<p id="detail-related-summary" class="muted"></p><div id="detail-related-list" class="related-list"></div></section>
 <p><button type="button" class="copy-name" id="detail-copy-name">Copy skill name</button> <button type="button" class="amendment-jump" id="detail-amendment-jump" hidden></button> <button type="button" class="dialog-close" id="detail-close">Close</button></p><p id="detail-copy-status" role="status" aria-live="polite"></p></dialog>
+<dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title" hidden>
+<h2 id="compare-title">Compare skills</h2>
+<p class="muted">Fields only. No score or recommendation.</p>
+<table class="compare-table"><thead><tr><th scope="col">Field</th><th scope="col" id="compare-head-a"></th><th scope="col" id="compare-head-b"></th></tr></thead>
+<tbody id="compare-table-body"></tbody></table>
+<p><button type="button" class="dialog-close" id="compare-close">Close</button></p></dialog>
 {pagination('bottom')}{errors}
 </main><script>{JS}</script></body></html>
 """
