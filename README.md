@@ -4,6 +4,10 @@ A small, offline dashboard that lists installed Muse skills and separates
 proven use from configuration and unknowns. It uses only the Python standard
 library, makes no network calls, and never reads or executes skill bodies.
 
+![Muse Skills Dashboard sample](docs/social-preview.svg)
+
+Sample data only in the image above.
+
 ## Install with Muse
 
 Copy this prompt and send it to your Muse:
