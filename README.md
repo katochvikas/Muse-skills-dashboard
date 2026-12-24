@@ -127,11 +127,9 @@ make no network calls. Ask me before any external write or publication.
   and returns to page one.
 - Empty results name the active tile, preset, search or filters causing the
   empty set. Clear search appears when search is active, beside Clear all.
-- Prominent snapshot generation time in UTC, local time beside it, age at
-  page open, warning count near the top, and a compact evidence
-  explanation. The snapshot is static, may be stale, and does not refresh
-  itself. Relative last used age is measured against the snapshot
-  generation time, beside the exact UTC timestamp.
+- Warning count near the top and a compact evidence explanation. No
+  snapshot panel sits at the top. Relative last used age is measured
+  against the snapshot generation time in the data.
 - Keyboard support: press Control K or Command K to open the command menu,
   slash outside a form field to focus search, question mark to open search
   help, N or P for next or previous page, and Escape to close an open dialog
@@ -141,12 +139,19 @@ make no network calls. Ask me before any external write or publication.
   hides the toolbar, controls, data quality panel, overlap matrix, compare
   tray and dialogs, restores full card fields even in Minimal or Table
   density or with Fields choices hidden, shows each active group heading
-  once, and keeps evidence and snapshot date.
-- Accessible pagination with first, previous, next and last controls, page and result
+  once, and keeps evidence labels.
+- Accessible pagination with first, previous, numbered, next and last controls, page and result
   counts, and 12, 24, 48 or all skills per page. Search, filter and page
   size changes return to the first page, and page numbers are clamped to
   the matching results.
 - A responsive, keyboard accessible page that works on desktop and mobile.
+  Professional UI rules apply: one base 4 spacing scale, layout gaps in
+  multiples of 8, wide content maximum 1296 pixels, breakpoint ranges at
+  600, 840, 1200 and 1600 pixels, six type roles, weights 400 and 600
+  only, 44 pixel targets, 2 pixel focus ring, and contrast floors in light
+  and dark themes. Compare dialog may reach 860 pixels for wide data
+  comparison. Theme choice stays in page memory only because the dashboard
+  uses no storage.
   Long unbroken titles, descriptions and categories wrap in cards, table
   cells, group headings, breakdowns, filter chips and related skill lists.
 - Machine readable JSON beside the HTML page
@@ -281,7 +286,7 @@ totals, tiles, breakdowns, presets, data quality, overlap intersections,
 dynamic facets, grouping, Table density, pagination and search, plus long
 unbroken title, description and category text, warning and zero states, dark
 theme tokens, forced colors, reduced motion and mobile layout hooks. They
-also cover same category related count, jump and long category scroll list, snapshot local time and age at page open, breakdown percent rounding, grouping with split page and print headings, sorting, token and accent tolerant search, structured search qualifiers, insight presets, data quality counts, overlap intersections, compare two skills, copy skill name success and failure, breakdown counts,
+also cover same category related count, jump and long category scroll list, no top snapshot panel, breakdown percent rounding, grouping with split page and print headings, sorting, token and accent tolerant search, structured search qualifiers, insight presets, data quality counts, overlap intersections, compare two skills, copy skill name success and failure, breakdown counts,
 flag and timestamp age intersections, dynamic facet counts, detail dialog,
 amendment target jump, active filter chips, view toggle, keyboard shortcuts,
 print matching markers,
@@ -291,7 +296,9 @@ oversized metadata, unsafe names and YAML, duplicates, JSON validation,
 preferred skills, amendments, clickable tile counts and exact sets,
 pressed state, refinement, clear behavior, zero count tiles, pagination
 controls, logic and page reset,
-required configurable roots, and responsive accessibility markers.
+required configurable roots, responsive accessibility markers, and
+professional UI token, breakpoint, target, focus, radius, weight and
+contrast checks.
 
 ## Privacy and security
 

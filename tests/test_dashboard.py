@@ -62,7 +62,7 @@ class Tests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", page); self.assertIn("default-src 'none'", page)
         self.assertNotIn(" onclick=", page); self.assertNotIn("eval(", page)
         self.assertNotIn("http://", page); self.assertNotIn("https://", page)
-        self.assertIn('aria-live="polite"', page); self.assertIn("@media(max-width:460px)", page)
+        self.assertIn('aria-live="polite"', page); self.assertIn("@media(max-width:599px)", page)
     def test_symlink_escape_skipped(self):
         outside = Path(self.tmp.name) / "outside"; make(outside, "evil", "evil_skill")
         try: os.symlink(outside/"evil", self.root/"linked")
@@ -253,9 +253,9 @@ class El{constructor(dataset={},text=''){this.dataset=dataset;this.textContent=t
  appendChild(child){this.children=this.children.filter(item=>item!==child);this.children.push(child);return child;}
  replaceChildren(...items){this.children=items;}
  focus(){global.focused=this.focusLabel||this.dataset.tileFilter||this.id||this.dataset.name||this.className;document.activeElement=this;}}
-const byId={};['q','source','status','evidence','category','flag','recency','shown','clear-tile','skill-list','active-chips','empty-state','empty-clear','detail-dialog','detail-close','detail-amendment-jump','detail-title','detail-name','detail-description','detail-source','detail-status','detail-category','detail-evidence','detail-prompt','detail-learned','detail-custom','detail-preferred','detail-amends','detail-last-used','detail-relative-age','detail-copy-name','detail-copy-status','detail-related-summary','detail-related-list','snapshot-local','snapshot-age','empty-message','empty-clear-search','toolbar-status','command-open','command-dialog','command-input','command-list','command-count','command-more','command-close','search-help','help-dialog','help-close','overview','breakdowns','presets','data-quality','overlap','skills','compare-tray','compare-status','compare-selected','compare-open','compare-clear','compare-dialog','compare-close','compare-table-body','compare-head-a','compare-head-b','table-head']
+const byId={};['q','source','status','evidence','category','flag','recency','shown','clear-tile','skill-list','active-chips','empty-state','empty-clear','detail-dialog','detail-close','detail-amendment-jump','detail-title','detail-name','detail-description','detail-source','detail-status','detail-category','detail-evidence','detail-prompt','detail-learned','detail-custom','detail-preferred','detail-amends','detail-last-used','detail-relative-age','detail-copy-name','detail-copy-status','detail-related-summary','detail-related-list','empty-message','empty-clear-search','toolbar-status','command-open','command-dialog','command-input','command-list','command-count','command-more','command-close','search-help','help-dialog','help-close','overview','breakdowns','presets','data-quality','overlap','skills','compare-tray','compare-status','compare-selected','compare-open','compare-clear','compare-dialog','compare-close','compare-table-body','compare-head-a','compare-head-b','table-head']
  .forEach(id=>{byId[id]=new El();byId[id].id=id;});
-byId.overview.dataset.generatedUtc=config.snapshotGenerated;byId.q.tagName='INPUT';byId['detail-copy-name'].focusLabel='detail-copy-name';byId['detail-dialog'].hidden=true;byId['detail-dialog'].open=false;byId['detail-amendment-jump'].hidden=true;byId['help-dialog'].hidden=true;byId['help-dialog'].open=false;byId['empty-clear-search'].hidden=true;byId['search-help'].focusLabel='search-help';byId['help-close'].focusLabel='help-close';byId['command-open'].focusLabel='command-open';byId['command-input'].tagName='INPUT';byId['command-input'].focusLabel='command-input';byId['command-dialog'].hidden=true;byId['command-dialog'].open=false;byId['command-more'].hidden=true;byId['compare-tray'].hidden=true;byId['compare-dialog'].hidden=true;byId['compare-dialog'].open=false;byId['compare-open'].focusLabel='compare-open';byId['compare-clear'].focusLabel='compare-clear';byId['compare-close'].focusLabel='compare-close';['overview','breakdowns','presets','data-quality','overlap','skills'].forEach(id=>{byId[id].focusLabel='section:'+id;byId[id].scrollIntoView=()=>{};});
+byId.q.tagName='INPUT';byId['detail-copy-name'].focusLabel='detail-copy-name';byId['detail-dialog'].hidden=true;byId['detail-dialog'].open=false;byId['detail-amendment-jump'].hidden=true;byId['help-dialog'].hidden=true;byId['help-dialog'].open=false;byId['empty-clear-search'].hidden=true;byId['search-help'].focusLabel='search-help';byId['help-close'].focusLabel='help-close';byId['command-open'].focusLabel='command-open';byId['command-input'].tagName='INPUT';byId['command-input'].focusLabel='command-input';byId['command-dialog'].hidden=true;byId['command-dialog'].open=false;byId['command-more'].hidden=true;byId['compare-tray'].hidden=true;byId['compare-dialog'].hidden=true;byId['compare-dialog'].open=false;byId['compare-open'].focusLabel='compare-open';byId['compare-clear'].focusLabel='compare-clear';byId['compare-close'].focusLabel='compare-close';['overview','breakdowns','presets','data-quality','overlap','skills'].forEach(id=>{byId[id].focusLabel='section:'+id;byId[id].scrollIntoView=()=>{};});
 ['source','status','evidence','category','flag','recency'].forEach(id=>{
  byId[id].tagName='SELECT';
  byId[id].dataset.label={source:'Source',status:'Status',evidence:'Evidence',category:'Category',flag:'Flag',recency:'Timestamp age'}[id];
@@ -339,7 +339,6 @@ function snap(label){snaps[label]={
   headA:byId['compare-head-a'].textContent,headB:byId['compare-head-b'].textContent,
   rows:byId['compare-table-body'].children.map(row=>row.children.map(cell=>cell.textContent))},
  copyStatus:byId['detail-copy-status'].textContent,clipboardText:clipboardText,
- snapshot:{local:byId['snapshot-local'].textContent,age:byId['snapshot-age'].textContent},
  breakdownPressed:breakdownEls.filter(b=>b.attrs['aria-pressed']==='true')
   .map(b=>b.dataset.breakdownField+':'+b.dataset.breakdownValue+':'+b.dataset.breakdownCount),
  viewPressed:viewEls.filter(v=>v.attrs['aria-pressed']==='true').map(v=>v.dataset.view),
@@ -511,7 +510,6 @@ tile('learned').dispatch('click');snap('back');
                        'data-breakdown-field="source"', 'data-breakdown-field="status"',
                        'data-breakdown-field="evidence"', '<meter ',
                        'data-view="cards"', 'data-view="list"', 'data-view="minimal"',
-                       'Snapshot generated 2026-01-03T00:00:00Z',
                        '1 collection warning', 'href="#warnings"',
                        '<details><summary>How use is labelled</summary>',
                        '2 days before snapshot', '>Retired</span>',
@@ -1120,7 +1118,7 @@ byId.q.value='is:preferred';byId.q.dispatch('input');snap('preferred');
                        "Overlaps are not additive", "Do not add these counts together",
                        'id="compare-tray"', 'id="compare-dialog"',
                        "No score or recommendation", ".compare-tray",
-                       "@media(max-width:600px){.compare-table",
+                       "@media(max-width:599px){.compare-table",
                        ".quality-panel,.overlap-wrap,.compare-tray"):
             self.assertIn(marker, page)
         overlap = {b["data-overlap"]: int(b["data-overlap-count"])
@@ -1386,7 +1384,7 @@ await byId['detail-copy-name'].dispatch('click');snap('failed');
         return d.render_html(data)
 
 
-    def test_related_same_category_snapshot_time_and_breakdown_percent(self):
+    def test_related_same_category_no_top_snapshot_and_breakdown_percent(self):
         page = d.render_html(self.inspect_fixture_data(True))
         breakdowns = {(b["data-breakdown-field"], b["data-breakdown-value"]): b
                       for b in self.parse_breakdowns(page)}
@@ -1408,31 +1406,14 @@ await byId['detail-copy-name'].dispatch('click');snap('failed');
         self.assertIn("Other skills in same category", page)
         self.assertIn("Category match only", page)
         self.assertNotIn("similar", page.lower())
-        self.assertIn('data-generated-utc="2026-01-01T00:00:00Z"', page)
-        self.assertIn("Snapshot generated 2026-01-01T00:00:00Z (UTC)", page)
-
+        self.assertNotIn("Snapshot generated", page)
+        self.assertNotIn('id="snapshot-local"', page)
+        self.assertNotIn('id="snapshot-age"', page)
+        self.assertNotIn("Snapshot freshness", page)
         import datetime as dt
         def fixed_ms(text):
             return int(dt.datetime.fromisoformat(
                 text.replace("Z", "+00:00")).timestamp() * 1000)
-        cases = [
-            ("2026-01-03T12:00:00Z", "Snapshot age at page open: 2 days."),
-            ("2026-01-01T00:30:00Z", "Snapshot age at page open: 30 minutes."),
-            ("2026-01-01T00:00:30Z",
-             "Snapshot age at page open: less than 1 minute."),
-            ("2025-12-31T23:00:00Z",
-             "Snapshot time is after page open time."),
-        ]
-        for fixed, age in cases:
-            with self.subTest(fixed=fixed):
-                snaps = self.run_tile_harness(
-                    page, "snap('initial');", fixed_now_ms=fixed_ms(fixed))
-                self.assertIn(age, snaps["initial"]["snapshot"]["age"])
-                self.assertIn("may be stale", snaps["initial"]["snapshot"]["age"])
-                self.assertIn("does not refresh itself",
-                              snaps["initial"]["snapshot"]["age"])
-                self.assertIn("Dec 31, 2025", snaps["initial"]["snapshot"]["local"])
-                self.assertIn("4:00", snaps["initial"]["snapshot"]["local"])
 
         def skill(name, title, category):
             return {"name": name, "title": title,
@@ -1517,7 +1498,7 @@ details('unique_one').dispatch('click');snap('unique');
                        'class="table-cell last-used-cell" data-label="Last used"',
                        'class="table-cell actions-cell" data-label="Actions"',
                        '.grid.table-view>.table-head{display:grid',
-                       '@media(max-width:760px){.grid.table-view>.table-head{display:none}',
+                       '@media(max-width:839px){.grid.table-view>.table-head{display:none}',
                        'content:attr(data-label)',
                        '.grid.table-view .card{display:block!important}',
                        "['table','Table']", "heading.setAttribute('role','row')"):
@@ -2049,7 +2030,7 @@ theme('dark').dispatch('click');snap('darkRestored');
                 ':root[data-theme="dark"]{color-scheme:dark;--bg:#111827;'
                 '--card:#1f2937;--text:#f3f4f6;--muted:#c3ccd6;'
                 '--line:#4b5563;--accent:#7dd3fc;--warn:#fbbf24;'
-                '--selected-bg:#164e63}',
+                '--selected-bg:#164e63;--line-strong:#94a3b8}',
                 '@media(prefers-color-scheme:dark){'
                 ':root[data-theme="system"]{color-scheme:dark;--bg:#111827;',
                 '@media(forced-colors:active)',
@@ -2059,16 +2040,16 @@ theme('dark').dispatch('click');snap('darkRestored');
                 '@media(prefers-reduced-motion:reduce)',
                 'scroll-behavior:auto!important',
                 'transition:none!important', 'animation:none!important',
-                '@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}'
+                '@media(max-width:839px){.controls{grid-template-columns:1fr 1fr}'
                 '.grid{grid-template-columns:1fr}',
-                '@media(max-width:760px){.grid.table-view>.table-head{display:none}',
+                '@media(max-width:839px){.grid.table-view>.table-head{display:none}',
                 '.grid.table-view .table-cell{display:grid;'
-                'grid-template-columns:minmax(92px,32%) minmax(0,1fr)',
+                'grid-template-columns:minmax(96px,32%) minmax(0,1fr)',
                 'content:attr(data-label)',
-                '@media(max-width:600px){.compare-table',
-                '@media(max-width:460px){.controls{grid-template-columns:1fr}}',
-                '@media(max-width:460px){dialog dl{grid-template-columns:1fr}',
-                'dialog{width:min(640px,calc(100vw - 24px))',
+                '@media(max-width:599px){.compare-table',
+                '@media(max-width:599px){main{padding:var(--space-6) var(--space-4) var(--space-12)}.controls{grid-template-columns:1fr}',
+                '@media(max-width:599px){dialog dl{grid-template-columns:1fr}',
+                'dialog{width:min(560px,calc(100vw - 32px))',
                 '.table-cell{min-width:0;overflow-wrap:anywhere}',
                 'code{overflow-wrap:anywhere}',
                 'dialog dd{margin:0;overflow-wrap:anywhere}',
@@ -2120,6 +2101,40 @@ tile('learned').dispatch('click');snap('zeroTile');
         self.assertEqual(snaps["zeroTile"]["pressed"], ["learned"])
         self.assertEqual(snaps["zeroTile"]["matching"], [])
         self.assertIn("Tile: Learned", snaps["zeroTile"]["emptyMessage"])
+
+
+    def test_professional_ui_spec_tokens_and_layout_rules(self):
+        page = d.render_html(self.inspect_fixture_data(True))
+        for marker in ('--space-1:4px','--space-2:8px','--space-3:12px',
+                       '--space-4:16px','--space-6:24px','--space-8:32px',
+                       '--space-12:48px','--radius-3:12px',
+                       'main{max-width:1296px;margin:auto;padding:var(--space-8) var(--space-6) var(--space-12)}',
+                       '@media(max-width:599px)','@media(max-width:839px)',
+                       '@media(min-width:1200px)',
+                       ':focus-visible{outline:2px solid var(--focus);outline-offset:2px}',
+                       '.section-links a{display:inline-flex;align-items:center;min-height:44px',
+                       'dialog{width:min(560px,calc(100vw - 32px))',
+                       '.compare-dialog{width:min(860px,calc(100vw - 32px))}',
+                       'tabindex="0" aria-label="Evidence by source scroll region"',
+                       '<header>','<footer>'):
+            self.assertIn(marker, page)
+        for banned in ('font-weight:650','font-weight:700','font-weight:750',
+                       'font-weight:800','border-radius:14px','gap:10px',
+                       'gap:14px','padding:9px','@media(max-width:460px)',
+                       '@media(max-width:760px)','@media(max-width:900px)'):
+            self.assertNotIn(banned, page)
+        def lum(hexv):
+            vals=[int(hexv[i:i+2],16)/255 for i in (1,3,5)]
+            vals=[v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4
+                  for v in vals]
+            return 0.2126*vals[0]+0.7152*vals[1]+0.0722*vals[2]
+        def ratio(a,b):
+            x,y=sorted((lum(a),lum(b)),reverse=True)
+            return (x+0.05)/(y+0.05)
+        self.assertGreaterEqual(ratio('#64748b','#ffffff'),3)
+        self.assertGreaterEqual(ratio('#94a3b8','#1f2937'),3)
+        self.assertGreaterEqual(ratio('#52606d','#ffffff'),4.5)
+        self.assertGreaterEqual(ratio('#c3ccd6','#1f2937'),4.5)
 
 
 if __name__ == "__main__": unittest.main()
